@@ -25,8 +25,16 @@ public class FingerprintReader implements AutoCloseable {
         in = new ByteArrayInputStream(input);
     }
 
-    private Boolean readBoolean() {
+    private int readUnsignedByte() {
         int value = in.read();
+        if (value < 0) {
+            throw new FingerprintException("unexpected end of fingerprint");
+        }
+        return value;
+    }
+
+    private Boolean readBoolean() {
+        int value = readUnsignedByte();
         if (value == 0xff) {
             return null;
         } else {
@@ -35,7 +43,7 @@ public class FingerprintReader implements AutoCloseable {
     }
 
     private Long readNumber() {
-        int lower = in.read();
+        int lower = readUnsignedByte();
         int len;
         switch (lower) {
             case 0xfc:
@@ -55,7 +63,7 @@ public class FingerprintReader implements AutoCloseable {
         long value = 0;
         int shift = 0;
         for (int i = 0; i < len; i++) {
-            value |= (long) in.read() << shift;
+            value |= (long) readUnsignedByte() << shift;
             shift += 8;
         }
         return value;
@@ -71,7 +79,7 @@ public class FingerprintReader implements AutoCloseable {
         if (len == null) {
             return null;
         }
-        if (len > in.available()) {
+        if (len < 0 || len > in.available()) {
             throw new FingerprintException("incorrect length");
         }
         byte[] bytes = new byte[len.intValue()];
@@ -107,29 +115,20 @@ public class FingerprintReader implements AutoCloseable {
                 throw new FingerprintException("incorrect inet address", e);
             }
         } else if (schema instanceof String type && type.endsWith("[]")) {
-            Long size = readNumber();
-            if (size == null) {
+            byte[] bytes = readBytes();
+            if (bytes == null) {
                 return null;
-            }
-            long edge = in.available() - size.intValue();
-            if (edge < 0) {
-                throw new FingerprintException("incorrect size");
             }
             List<Object> list = new ArrayList<>();
             String elementType = type.substring(0, type.length() - 2);
-            while (in.available() > edge) {
-                list.add(read(elementType));
+            try (FingerprintReader reader = new FingerprintReader(bytes)) {
+                while (reader.available() > 0) {
+                    list.add(reader.read(elementType));
+                }
             }
             return list;
-        } else if (schema.getClass().isArray()) {
-            if (!FieldWithSchema.class.isAssignableFrom(schema.getClass().componentType())) {
-                throw new FingerprintException(
-                    "fingerprint schema should be a String or a FieldWithSchema[], but got %s"
-                        .formatted(schema.getClass())
-                );
-            }
-            assert schema instanceof FieldWithSchema[];
-            return read(schema);
+        } else if (schema instanceof FieldWithSchema[]) {
+            throw new FingerprintException("nested fingerprint schemas are not supported");
         } else {
             throw new FingerprintException("unknown field type in the schema: %s".formatted(schema));
         }

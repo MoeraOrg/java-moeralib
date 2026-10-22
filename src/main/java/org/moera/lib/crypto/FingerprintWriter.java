@@ -55,6 +55,9 @@ class FingerprintWriter implements AutoCloseable {
     }
 
     private void append(long l) {
+        if (l < 0) {
+            throw new FingerprintException("negative numbers are not supported");
+        }
         log.trace("value: {}", LogUtil.format(l));
         int len;
         if (l < 0xfc) {

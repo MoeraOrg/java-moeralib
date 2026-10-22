@@ -16,7 +16,6 @@ import java.security.Signature;
 import java.security.SignatureException;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.ECPublicKey;
-import java.security.spec.InvalidKeySpecException;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
@@ -29,6 +28,7 @@ import io.github.novacrypto.bip39.wordlists.English;
 import org.bouncycastle.crypto.Digest;
 import org.bouncycastle.jcajce.provider.util.DigestFactory;
 import org.bouncycastle.jce.ECNamedCurveTable;
+import org.bouncycastle.jce.spec.ECNamedCurveSpec;
 import org.bouncycastle.jce.spec.ECParameterSpec;
 import org.bouncycastle.jce.spec.ECPrivateKeySpec;
 import org.bouncycastle.jce.spec.ECPublicKeySpec;
@@ -191,23 +191,27 @@ public class CryptoUtil {
      * Converts a raw byte array representation of an EC public key into an {@link ECPublicKey} object.
      *
      * @param rawKey the raw byte array representing the EC public key. It is expected
-     *               to contain the concatenated X and Y coordinates of the elliptic curve point.
+     *               to contain exactly {@link Rules#PUBLIC_KEY_LENGTH} bytes: the concatenated
+     *               X and Y coordinates of the elliptic curve point.
      * @return the {@link ECPublicKey} object created from the provided raw byte array.
      * @throws CryptoException if the key cannot be generated due to invalid input,
      *                         missing algorithm/provider, or an invalid key specification.
      */
     public static ECPublicKey rawToPublicKey(byte[] rawKey) {
-        byte[] x = new byte[PUBLIC_KEY_LENGTH / 2];
-        byte[] y = new byte[PUBLIC_KEY_LENGTH / 2];
-        System.arraycopy(rawKey, 0, x, 0, x.length);
-        System.arraycopy(rawKey, x.length, y, 0, y.length);
-        ECParameterSpec parameterSpec = ECNamedCurveTable.getParameterSpec(EC_CURVE);
-        ECPoint w = parameterSpec.getCurve().createPoint(decodeUnsigned(x), decodeUnsigned(y));
-        ECPublicKeySpec keySpec = new ECPublicKeySpec(w, parameterSpec);
+        if (rawKey == null || rawKey.length != PUBLIC_KEY_LENGTH) {
+            throw new CryptoException("public key must contain exactly %d bytes".formatted(PUBLIC_KEY_LENGTH));
+        }
 
         try {
+            byte[] x = new byte[PUBLIC_KEY_LENGTH / 2];
+            byte[] y = new byte[PUBLIC_KEY_LENGTH / 2];
+            System.arraycopy(rawKey, 0, x, 0, x.length);
+            System.arraycopy(rawKey, x.length, y, 0, y.length);
+            ECParameterSpec parameterSpec = ECNamedCurveTable.getParameterSpec(EC_CURVE);
+            ECPoint w = parameterSpec.getCurve().createPoint(decodeUnsigned(x), decodeUnsigned(y));
+            ECPublicKeySpec keySpec = new ECPublicKeySpec(w, parameterSpec);
             return (ECPublicKey) KeyFactory.getInstance("EC", "BC").generatePublic(keySpec);
-        } catch (InvalidKeySpecException | NoSuchAlgorithmException | NoSuchProviderException e) {
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new CryptoException(e);
         }
     }
@@ -226,36 +230,56 @@ public class CryptoUtil {
      * Converts a raw private key represented as a byte array into an {@link ECPrivateKey} instance
      * using the standard Moera elliptic curve ({@link Rules#EC_CURVE}) parameters.
      *
-     * @param rawKey the raw private key as a byte array
+     * @param rawKey the raw private key as an array of exactly {@link Rules#PRIVATE_KEY_LENGTH} bytes
      * @return an {@link ECPrivateKey} instance corresponding to the provided raw key
      * @throws CryptoException if an error occurs during the conversion process, such as invalid key specification
      *         or issues with the cryptographic provider
      */
     public static ECPrivateKey rawToPrivateKey(byte[] rawKey) {
-        ECParameterSpec parameterSpec = ECNamedCurveTable.getParameterSpec(EC_CURVE);
-        ECPrivateKeySpec keySpec = new ECPrivateKeySpec(decodeUnsigned(rawKey), parameterSpec);
+        if (rawKey == null || rawKey.length != PRIVATE_KEY_LENGTH) {
+            throw new CryptoException("private key must contain exactly %d bytes".formatted(PRIVATE_KEY_LENGTH));
+        }
+
         try {
+            ECParameterSpec parameterSpec = ECNamedCurveTable.getParameterSpec(EC_CURVE);
+            ECPrivateKeySpec keySpec = new ECPrivateKeySpec(decodeUnsigned(rawKey), parameterSpec);
             return (ECPrivateKey) KeyFactory.getInstance("EC", "BC").generatePrivate(keySpec);
-        } catch (InvalidKeySpecException | NoSuchAlgorithmException | NoSuchProviderException e) {
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new CryptoException(e);
         }
     }
 
     /**
      * Converts an {@link ECPrivateKey} instance to its corresponding {@link ECPublicKey}.
+     * Only keys using the standard Moera elliptic curve ({@link Rules#EC_CURVE}) parameters are accepted.
      *
      * @param privateKey the private key to be converted
      * @return the public key derived from the provided private key
-     * @throws CryptoException if an error occurs during the conversion process, such as invalid key specification
-     *         or issues with the cryptographic provider
+     * @throws CryptoException if the key uses unsupported curve parameters, or an error occurs during the conversion
+     *         process, such as invalid key specification or issues with the cryptographic provider
      */
     public static ECPublicKey privateToPublicKey(ECPrivateKey privateKey) {
         ECParameterSpec parameterSpec = ECNamedCurveTable.getParameterSpec(Rules.EC_CURVE);
-        ECPublicKeySpec publicKeySpec =
-            new ECPublicKeySpec(parameterSpec.getG().multiply(privateKey.getS()), parameterSpec);
+
+        ECNamedCurveSpec expected = new ECNamedCurveSpec(
+            EC_CURVE, parameterSpec.getCurve(), parameterSpec.getG(), parameterSpec.getN(), parameterSpec.getH()
+        );
+        java.security.spec.ECParameterSpec actual = privateKey.getParams();
+        if (
+            actual == null
+            || !expected.getCurve().equals(actual.getCurve())
+            || !expected.getGenerator().equals(actual.getGenerator())
+            || !expected.getOrder().equals(actual.getOrder())
+            || expected.getCofactor() != actual.getCofactor()
+        ) {
+            throw new CryptoException("private key must use %s parameters".formatted(EC_CURVE));
+        }
+
         try {
+            ECPublicKeySpec publicKeySpec =
+                new ECPublicKeySpec(parameterSpec.getG().multiply(privateKey.getS()), parameterSpec);
             return (ECPublicKey) KeyFactory.getInstance("EC", "BC").generatePublic(publicKeySpec);
-        } catch (GeneralSecurityException e) {
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new CryptoException(e);
         }
     }
@@ -307,6 +331,7 @@ public class CryptoUtil {
      * @param fingerprint the {@link Fingerprint} object to be converted into bytes
      * @param schema the schema that describes the structure of the fingerprint
      * @return a byte array representing the serialized fingerprint
+     * @throws FingerprintException if the version or any numeric field is negative, or the schema is invalid
      */
     public static byte[] fingerprint(Fingerprint fingerprint, FieldWithSchema[] schema) {
         try (FingerprintWriter writer = new FingerprintWriter()) {
@@ -336,6 +361,8 @@ public class CryptoUtil {
      * @param schema the schema of the fingerprint
      * @return a {@code RestoredFingerprint} object containing the reconstructed fingerprint and the number of bytes
      *         remaining in the input array
+     * @throws FingerprintException if the input is truncated, contains invalid lengths,
+     *         or cannot be read using the schema
      */
     public static RestoredFingerprint restoreFingerprint(byte[] bytes, FieldWithSchema[] schema) {
         return restoreFingerprint(bytes, version -> schema);
@@ -348,6 +375,8 @@ public class CryptoUtil {
      * @param schemaProvider a function that provides the schema for a given fingerprint version
      * @return a {@code RestoredFingerprint} object containing the reconstructed fingerprint and the number of bytes
      *         remaining in the input array
+     * @throws FingerprintException if the input is truncated, contains invalid lengths,
+     *         or cannot be read using the schema
      */
     public static RestoredFingerprint restoreFingerprint(
         byte[] bytes, Function<Integer, FieldWithSchema[]> schemaProvider
