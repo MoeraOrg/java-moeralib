@@ -340,7 +340,9 @@ public class StoryInfo extends Structure implements Cloneable {
     }
 
     /**
-     * Retrieves the posting this story is about.
+     * Retrieves the posting this story is about; omitted when the story has an explicit viewing principal and the
+     * client may view the story but may not view the posting
+     * .
      *
      * @return the value
      */
@@ -349,7 +351,9 @@ public class StoryInfo extends Structure implements Cloneable {
     }
 
     /**
-     * Sets the posting this story is about.
+     * Sets the posting this story is about; omitted when the story has an explicit viewing principal and the client
+     * may view the story but may not view the posting
+     * .
      *
      * @param posting the value to be set
      */
@@ -412,7 +416,9 @@ public class StoryInfo extends Structure implements Cloneable {
     }
 
     /**
-     * Retrieves name of the node this story is about.
+     * Retrieves name of the node this story is about; for a <code>posting-added</code> story about a non-original
+     * posting, the posting's receiver node, including when the posting itself cannot be viewed
+     * .
      *
      * @return the value
      */
@@ -421,7 +427,9 @@ public class StoryInfo extends Structure implements Cloneable {
     }
 
     /**
-     * Sets name of the node this story is about.
+     * Sets name of the node this story is about; for a <code>posting-added</code> story about a non-original posting,
+     * the posting's receiver node, including when the posting itself cannot be viewed
+     * .
      *
      * @param remoteNodeName the value to be set
      */
@@ -467,7 +475,7 @@ public class StoryInfo extends Structure implements Cloneable {
 
     /**
      * Retrieves moment of the story containing the shared posting on the remote node; set only for
-     * <code>posting-shared</code> stories associated with a sharing
+     * <code>posting-shared</code> and <code>posting-referred</code> stories associated with a sharing
      * .
      *
      * @return the value
@@ -478,7 +486,7 @@ public class StoryInfo extends Structure implements Cloneable {
 
     /**
      * Sets moment of the story containing the shared posting on the remote node; set only for
-     * <code>posting-shared</code> stories associated with a sharing
+     * <code>posting-shared</code> and <code>posting-referred</code> stories associated with a sharing
      * .
      *
      * @param remoteStoryMoment the value to be set
@@ -488,7 +496,9 @@ public class StoryInfo extends Structure implements Cloneable {
     }
 
     /**
-     * Retrieves ID of the posting at remote node this story is about.
+     * Retrieves ID of the posting at remote node this story is about; for a <code>posting-added</code> story about a
+     * non-original posting, the receiver posting ID, including when the posting itself cannot be viewed
+     * .
      *
      * @return the value
      */
@@ -497,7 +507,9 @@ public class StoryInfo extends Structure implements Cloneable {
     }
 
     /**
-     * Sets ID of the posting at remote node this story is about.
+     * Sets ID of the posting at remote node this story is about; for a <code>posting-added</code> story about a
+     * non-original posting, the receiver posting ID, including when the posting itself cannot be viewed
+     * .
      *
      * @param remotePostingId the value to be set
      */

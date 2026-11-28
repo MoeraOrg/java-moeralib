@@ -16,6 +16,7 @@ public class SearchEntryInfo extends Structure implements Cloneable {
     private String ownerSourceUri;
     private AvatarImage ownerAvatar;
     private Body bodyPreview;
+    private Body body;
     private BodyFormat bodyFormat;
     private String heading;
     private Integer imageCount;
@@ -173,6 +174,24 @@ public class SearchEntryInfo extends Structure implements Cloneable {
      */
     public void setBodyPreview(Body bodyPreview) {
         this.bodyPreview = bodyPreview;
+    }
+
+    /**
+     * Retrieves full body of the entry, a string representation of a JSON structure, if available.
+     *
+     * @return the value
+     */
+    public Body getBody() {
+        return body;
+    }
+
+    /**
+     * Sets full body of the entry, a string representation of a JSON structure, if available.
+     *
+     * @param body the value to be set
+     */
+    public void setBody(Body body) {
+        this.body = body;
     }
 
     /**

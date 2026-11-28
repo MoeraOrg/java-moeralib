@@ -120,17 +120,18 @@ public class UniversalLocation {
      */
     public static String redirectTo(String nodeName, String url) {
         try {
-            UniversalLocation uni;
-            if (url != null) {
-                URI uri = new URI(url);
-                uni = new UniversalLocation(nodeName, uri.getScheme(), uri.getAuthority(), uri.getPath(),
-                        uri.getQuery(), uri.getFragment());
-            } else {
-                uni = new UniversalLocation(nodeName, null, null, null, null, null);
+            URI source = new URI(url != null ? url : "");
+            UniversalLocation uni = new UniversalLocation(
+                nodeName, source.getScheme(), source.getAuthority(), source.getPath(), null, null
+            );
+            String target = new URI("https", REDIRECTOR, uni.getLocation(), null, null).toString();
+            if (source.getRawQuery() != null) {
+                target += "?" + source.getRawQuery();
             }
-            URI uri = new URI("https", UniversalLocation.REDIRECTOR, uni.getLocation(), uni.getQuery(),
-                    uni.getFragment());
-            return uri.toASCIIString();
+            if (source.getRawFragment() != null) {
+                target += "#" + source.getRawFragment();
+            }
+            return new URI(target).toASCIIString();
         } catch (URISyntaxException e) {
             return "https://" + UniversalLocation.REDIRECTOR;
         }

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import org.moera.lib.node.types.AvatarImage;
+
 /**
  * Represents a preview of a link with various attributes such as site name, URL, title,
  * description, and image hash.
@@ -24,6 +26,11 @@ public class LinkPreview {
     private String description;
     private String imageHash;
     private Long publishedAt;
+    private String ownerName;
+    private String ownerFullName;
+    private String ownerSourceUri;
+    private String ownerGender;
+    private AvatarImage ownerAvatar;
 
     /**
      * Sets the parent {@code Body} instance for the current {@code LinkPreview}.
@@ -147,6 +154,105 @@ public class LinkPreview {
      */
     public void setPublishedAt(Long publishedAt) {
         this.publishedAt = publishedAt;
+    }
+
+    /**
+     * Returns the node name of the posting's owner, used only when the URL points to a Moera posting.
+     *
+     * @return the node name of the posting's owner, or {@code null} if not set
+     */
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    /**
+     * Sets the node name of the posting's owner, used only when the URL points to a Moera posting.
+     *
+     * @param ownerName the node name of the posting's owner
+     */
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
+        modified();
+    }
+
+    /**
+     * Returns the full name of the posting's owner, used only when the URL points to a Moera posting.
+     *
+     * @return the full name of the posting's owner, or {@code null} if not set
+     */
+    public String getOwnerFullName() {
+        return ownerFullName;
+    }
+
+    /**
+     * Sets the full name of the posting's owner, used only when the URL points to a Moera posting.
+     *
+     * @param ownerFullName the full name of the posting's owner
+     */
+    public void setOwnerFullName(String ownerFullName) {
+        this.ownerFullName = ownerFullName;
+        modified();
+    }
+
+    /**
+     * Returns the source URI of the posting's owner identity, used only when the URL points to a Moera posting.
+     *
+     * @return the source URI of the posting's owner identity, or {@code null} if not set
+     */
+    public String getOwnerSourceUri() {
+        return ownerSourceUri;
+    }
+
+    /**
+     * Sets the source URI of the posting's owner identity, used only when the URL points to a Moera posting.
+     *
+     * @param ownerSourceUri the source URI of the posting's owner identity
+     */
+    public void setOwnerSourceUri(String ownerSourceUri) {
+        this.ownerSourceUri = ownerSourceUri;
+        modified();
+    }
+
+    /**
+     * Returns the gender of the posting's owner, used only when the URL points to a Moera posting.
+     *
+     * @return the gender of the posting's owner, or {@code null} if not set
+     */
+    public String getOwnerGender() {
+        return ownerGender;
+    }
+
+    /**
+     * Sets the gender of the posting's owner, used only when the URL points to a Moera posting.
+     *
+     * @param ownerGender the gender of the posting's owner
+     */
+    public void setOwnerGender(String ownerGender) {
+        this.ownerGender = ownerGender;
+        modified();
+    }
+
+    /**
+     * Returns the avatar of the posting's owner, used only when the URL points to a Moera posting.
+     * The avatar's {@code directPath} and {@code directPathExpiresAt} must not be used: they are volatile,
+     * while this preview is part of the {@link Body} signed with the owner's key.
+     *
+     * @return the avatar of the posting's owner, or {@code null} if not set
+     */
+    public AvatarImage getOwnerAvatar() {
+        return ownerAvatar;
+    }
+
+    /**
+     * Sets the avatar of the posting's owner, used only when the URL points to a Moera posting.
+     * The avatar's {@code directPath} and {@code directPathExpiresAt} must not be used: they are volatile,
+     * while this preview is part of the {@link Body} signed with the owner's key.
+     *
+     * @param ownerAvatar the avatar of the posting's owner
+     */
+    public void setOwnerAvatar(AvatarImage ownerAvatar) {
+        this.ownerAvatar = ownerAvatar;
+        modified();
     }
 
     private void modified() {

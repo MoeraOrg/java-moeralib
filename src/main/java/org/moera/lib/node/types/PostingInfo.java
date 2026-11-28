@@ -33,6 +33,7 @@ public class PostingInfo extends Structure implements Cloneable, MediaInfo {
     private Body body;
     private BodyFormat bodyFormat;
     private List<MediaAttachment> media;
+    private List<PostingInfo> linkedPostings;
     private String heading;
     private String description;
     private UpdateInfo updateInfo;
@@ -493,6 +494,30 @@ public class PostingInfo extends Structure implements Cloneable, MediaInfo {
      */
     public void setMedia(List<MediaAttachment> media) {
         this.media = media;
+    }
+
+    /**
+     * Retrieves postings referenced by this posting that are available locally and visible to the client, including
+     * nested linked postings; a posting already present in the current ancestor chain is omitted to prevent cycles;
+     * absent for postings attached to media
+     * .
+     *
+     * @return the value
+     */
+    public List<PostingInfo> getLinkedPostings() {
+        return linkedPostings;
+    }
+
+    /**
+     * Sets postings referenced by this posting that are available locally and visible to the client, including nested
+     * linked postings; a posting already present in the current ancestor chain is omitted to prevent cycles; absent
+     * for postings attached to media
+     * .
+     *
+     * @param linkedPostings the value to be set
+     */
+    public void setLinkedPostings(List<PostingInfo> linkedPostings) {
+        this.linkedPostings = linkedPostings;
     }
 
     /**
@@ -1217,6 +1242,9 @@ public class PostingInfo extends Structure implements Cloneable, MediaInfo {
     @Override
     public void validate() {
         super.validate();
+        if (linkedPostings != null) {
+            linkedPostings.forEach(PostingInfo::validate);
+        }
         if (updateInfo != null) {
             updateInfo.validate();
         }

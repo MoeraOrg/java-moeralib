@@ -197,7 +197,13 @@ public enum NotificationType {
     /**
      * The number of sharings of a subscribed posting changed.
      */
-    POSTING_SHARINGS_UPDATED(PostingSharingsUpdatedNotification.class); // 46
+    POSTING_SHARINGS_UPDATED(PostingSharingsUpdatedNotification.class), // 46
+    /**
+     * A republished story changed position on the sending node. The receiver updates the feed and moment of the
+     * existing republication matching the original posting, sender, revision, remote story ID, and remote posting ID.
+     * Omitted identifiers match absent values. If the sharing has already been removed, the update is ignored.
+     */
+    POSTING_SHARING_UPDATED(PostingSharingUpdatedNotification.class); // 47
 
     private final Class<? extends Notification> structure;
 

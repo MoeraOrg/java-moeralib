@@ -10,7 +10,11 @@ public enum SharingType {
     /**
      * The posting was republished on another node.
      */
-    REPUBLISH; // 0
+    REPUBLISH, // 0
+    /**
+     * The posting was referenced in another posting.
+     */
+    REFER; // 1
 
     /**
      * Retrieves the string representation of the enum constant.

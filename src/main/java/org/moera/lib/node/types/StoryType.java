@@ -210,7 +210,11 @@ public enum StoryType {
     /**
      * The user's posting was shared on another node.
      */
-    POSTING_SHARED; // 50
+    POSTING_SHARED, // 50
+    /**
+     * The user's posting was referenced in another posting.
+     */
+    POSTING_REFERRED; // 51
 
     /**
      * Retrieves the string representation of the enum constant.

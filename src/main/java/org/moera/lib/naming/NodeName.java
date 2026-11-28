@@ -1,5 +1,7 @@
 package org.moera.lib.naming;
 
+import org.moera.lib.Rules;
+
 /**
  * Represents a node name that consists of a name and its generation. This
  * class provides utility methods for parsing, shortening, and expanding node names.
@@ -13,6 +15,18 @@ public class NodeName {
      * Default constructor for the {@code NodeName} class.
      */
     public NodeName() {
+    }
+
+    /**
+     * Checks the length of the base name and the total length including the optional generation suffix.
+     *
+     * @param nodeName the non-null node name, with or without a generation suffix
+     * @return whether the name fits both length limits
+     */
+    public static boolean isLengthValid(String nodeName) {
+        int separator = nodeName.indexOf('_');
+        int nameLength = separator >= 0 ? separator : nodeName.length();
+        return nameLength <= Rules.NAME_MAX_LENGTH && nodeName.length() <= Rules.NAME_WITH_GENERATION_MAX_LENGTH;
     }
 
     /**

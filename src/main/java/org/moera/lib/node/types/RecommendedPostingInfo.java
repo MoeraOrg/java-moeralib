@@ -18,6 +18,9 @@ public class RecommendedPostingInfo extends Structure implements Cloneable {
     private int lastDayPositiveReactions;
     private int totalComments;
     private int lastDayComments;
+    private int totalSharings;
+    private int lastDaySharings;
+    private Integer benefit;
 
     /**
      * Retrieves name of the node.
@@ -215,6 +218,60 @@ public class RecommendedPostingInfo extends Structure implements Cloneable {
      */
     public void setLastDayComments(int lastDayComments) {
         this.lastDayComments = lastDayComments;
+    }
+
+    /**
+     * Retrieves number of publications outside the source node plus references from postings it does not own.
+     *
+     * @return the value
+     */
+    public int getTotalSharings() {
+        return totalSharings;
+    }
+
+    /**
+     * Sets number of publications outside the source node plus references from postings it does not own.
+     *
+     * @param totalSharings the value to be set
+     */
+    public void setTotalSharings(int totalSharings) {
+        this.totalSharings = totalSharings;
+    }
+
+    /**
+     * Retrieves number of such publications and references added in the previous 24 hours.
+     *
+     * @return the value
+     */
+    public int getLastDaySharings() {
+        return lastDaySharings;
+    }
+
+    /**
+     * Sets number of such publications and references added in the previous 24 hours.
+     *
+     * @param lastDaySharings the value to be set
+     */
+    public void setLastDaySharings(int lastDaySharings) {
+        this.lastDaySharings = lastDaySharings;
+    }
+
+    /**
+     * Retrieves adjustment in seconds added to the posting's creation time for recommendation ranking.
+     *
+     * @return the value
+     */
+    public Integer getBenefit() {
+        return benefit;
+    }
+
+    /**
+     * Sets adjustment in seconds added to the posting's creation time for recommendation ranking.
+     *
+     * @param benefit the value to be set
+     */
+    public void setBenefit(Integer benefit) {
+        this.benefit = benefit;
     }
 
     /**

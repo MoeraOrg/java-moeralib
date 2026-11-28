@@ -17,9 +17,10 @@ public class StoryAttributes extends Structure implements Cloneable {
     private Boolean read;
     private Boolean satisfied;
     private List<String> externalSourceUri;
+    private StoryOperations operations;
 
     /**
-     * Retrieves name of the feed.
+     * Retrieves name of the feed; cannot be changed when updating an existing story.
      *
      * @return the value
      */
@@ -28,7 +29,7 @@ public class StoryAttributes extends Structure implements Cloneable {
     }
 
     /**
-     * Sets name of the feed.
+     * Sets name of the feed; cannot be changed when updating an existing story.
      *
      * @param feedName the value to be set
      */
@@ -150,6 +151,24 @@ public class StoryAttributes extends Structure implements Cloneable {
      */
     public void setExternalSourceUri(List<String> externalSourceUri) {
         this.externalSourceUri = externalSourceUri;
+    }
+
+    /**
+     * Retrieves the operations and the corresponding principals; omitted principals remain unchanged.
+     *
+     * @return the value
+     */
+    public StoryOperations getOperations() {
+        return operations;
+    }
+
+    /**
+     * Sets the operations and the corresponding principals; omitted principals remain unchanged.
+     *
+     * @param operations the value to be set
+     */
+    public void setOperations(StoryOperations operations) {
+        this.operations = operations;
     }
 
     @Override

@@ -5,14 +5,12 @@ package org.moera.lib.node.types;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import org.moera.lib.node.types.principal.Principal;
 import org.moera.lib.node.types.validate.ValidationUtil;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class RemotePostingRepublishAttributes extends Structure implements Cloneable {
 
     private String remoteFeedName;
-    private Principal postingView;
     private List<StoryAttributes> publications;
 
     /**
@@ -31,24 +29,6 @@ public class RemotePostingRepublishAttributes extends Structure implements Clone
      */
     public void setRemoteFeedName(String remoteFeedName) {
         this.remoteFeedName = remoteFeedName;
-    }
-
-    /**
-     * Retrieves visibility of the new posting, overriding the default.
-     *
-     * @return the value
-     */
-    public Principal getPostingView() {
-        return postingView;
-    }
-
-    /**
-     * Sets visibility of the new posting, overriding the default.
-     *
-     * @param postingView the value to be set
-     */
-    public void setPostingView(Principal postingView) {
-        this.postingView = postingView;
     }
 
     /**

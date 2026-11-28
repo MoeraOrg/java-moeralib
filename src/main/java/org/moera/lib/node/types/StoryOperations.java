@@ -11,8 +11,63 @@ import org.moera.lib.node.types.principal.Principal;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class StoryOperations implements Cloneable {
 
+    private Principal view;
     private Principal edit;
     private Principal delete;
+
+    /**
+     * Retrieves the permission to view the story (<code>unset</code> derives visibility from the linked entry).
+     * If {@code null}, the default permission is in effect.
+     *
+     * @return the permission, may be {@code null}
+     */
+    public Principal getView() {
+        return view;
+    }
+
+    /**
+     * Retrieves the permission to view the story (<code>unset</code> derives visibility from the linked entry),
+     * or {@code defaultValue} if the permission is {@code null}.
+     *
+     * @param defaultValue the default permission
+     * @return the permission
+     */
+    public Principal getView(Principal defaultValue) {
+        return view != null ? view : defaultValue;
+    }
+
+    /**
+     * Retrieves the permission to view the story (<code>unset</code> derives visibility from the linked entry),
+     * or {@code defaultValue} if {@code operations} is {@code null} or the permission is {@code null}.
+     *
+     * @param operations permissions data
+     * @param defaultValue the default permission
+     * @return the permission
+     */
+    public static Principal getView(StoryOperations operations, Principal defaultValue) {
+        return operations != null ? operations.getView(defaultValue) : defaultValue;
+    }
+
+    /**
+     * Sets the permission to view the story (<code>unset</code> derives visibility from the linked entry).
+     * If set to {@code null}, the default permission should be used.
+     *
+     * @param view the permission to set, may be {@code null}
+     */
+    public void setView(Principal view) {
+        this.view = view;
+    }
+
+    /**
+     * Sets the permission to view the story (<code>unset</code> derives visibility from the linked entry).
+     * If the value is equal to {@code defaultValue}, the permission is set to {@code null}.
+     *
+     * @param view the permission to set
+     * @param defaultValue the default permission
+     */
+    public void setView(Principal view, Principal defaultValue) {
+        this.view = Objects.equals(view, defaultValue) ? null : view;
+    }
 
     /**
      * Retrieves the permission to update the story.
@@ -129,7 +184,8 @@ public class StoryOperations implements Cloneable {
      */
     @JsonIgnore
     public boolean isEmpty() {
-        return edit == null
+        return view == null
+            && edit == null
             && delete == null;
     }
 

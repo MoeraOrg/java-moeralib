@@ -1083,22 +1083,37 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
-     * Delete all stories from the feed with optional filtering.
+     * Delete all stories from the feed with optional filtering. Postings are retained for periodic cleanup, which
+     * deletes postings without remaining references. Removing a posting's last reference requires the same permissions
+     * as deleting that posting directly, in addition to the <code>update-feeds</code> admin scope. These permissions
+     * are also checked when <code>postingid</code> or both <code>receiver</code> and <code>receiverid</code> identify
+     * an already unreferenced posting. If these permissions are missing, the entire operation fails and no stories are
+     * deleted.
      *
      * @param feedName name of the feed
      * @param type delete only the stories of the given type
      * @param receiver delete only the stories about postings located at the given node
+     * @param receiverid delete only the stories about the posting with the given ID at the receiver node
+     * @param postingid delete only the stories about the posting with the given local ID
      * @param recommended delete only the stories about recommended postings
+     * @param unrestricted allow deletion without <code>receiver</code>, <code>receiverid</code>, or
+     * <code>postingid</code> when <code>type</code> is absent or <code>posting-added</code> and
+     * <code>recommended</code> is absent or false; defaults to false; this parameter is designed to prevent unintended
+     * catastrophic deletions
      * @return Result
      */
     public Result deleteFeedStories(
-        String feedName, StoryType type, String receiver, Boolean recommended
+        String feedName, StoryType type, String receiver, String receiverid, String postingid, Boolean recommended,
+        Boolean unrestricted
     ) throws MoeraNodeException {
         var location = "/feeds/%s/stories".formatted(ue(feedName));
         var params = new QueryParam[] {
             QueryParam.of("type", type),
             QueryParam.of("receiver", receiver),
-            QueryParam.of("recommended", recommended)
+            QueryParam.of("receiverid", receiverid),
+            QueryParam.of("postingid", postingid),
+            QueryParam.of("recommended", recommended),
+            QueryParam.of("unrestricted", unrestricted)
         };
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, params, "DELETE", null, returnTypeRef);
@@ -2717,6 +2732,41 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
+     * Delete all stories stored on the node, including stories without a feed, with optional filtering. Postings are
+     * retained for periodic cleanup, which deletes postings without remaining references. Removing a posting's last
+     * reference requires the same permissions as deleting that posting directly, in addition to the
+     * <code>update-feeds</code> admin scope. These permissions are also checked when <code>postingid</code> or both
+     * <code>receiver</code> and <code>receiverid</code> identify an already unreferenced posting. If these permissions
+     * are missing, the entire operation fails and no stories are deleted.
+     *
+     * @param type delete only the stories of the given type
+     * @param receiver delete only the stories about postings located at the given node
+     * @param receiverid delete only the stories about the posting with the given ID at the receiver node
+     * @param postingid delete only the stories about the posting with the given local ID
+     * @param recommended delete only the stories about recommended postings
+     * @param unrestricted allow deletion without <code>receiver</code>, <code>receiverid</code>, or
+     * <code>postingid</code> when <code>type</code> is absent or <code>posting-added</code> and
+     * <code>recommended</code> is absent or false; defaults to false; this parameter is designed to prevent unintended
+     * catastrophic deletions
+     * @return Result
+     */
+    public Result deleteStories(
+        StoryType type, String receiver, String receiverid, String postingid, Boolean recommended, Boolean unrestricted
+    ) throws MoeraNodeException {
+        var location = "/stories";
+        var params = new QueryParam[] {
+            QueryParam.of("type", type),
+            QueryParam.of("receiver", receiver),
+            QueryParam.of("receiverid", receiverid),
+            QueryParam.of("postingid", postingid),
+            QueryParam.of("recommended", recommended),
+            QueryParam.of("unrestricted", unrestricted)
+        };
+        var returnTypeRef = new TypeReference<Result>() {};
+        return call(location, params, "DELETE", null, returnTypeRef);
+    }
+
+    /**
      * Get an individual story.
      *
      * @param id ID of the story
@@ -2742,7 +2792,10 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
-     * Delete the story.
+     * Delete the story. The posting is retained for periodic cleanup, which deletes postings without remaining
+     * references. Removing a posting's last reference requires the same permissions as deleting that posting directly,
+     * in addition to the <code>update-feeds</code> admin scope. If these permissions are missing, the operation fails
+     * and the story is not deleted.
      *
      * @param id ID of the story
      * @return Result

@@ -13,9 +13,14 @@ import org.moera.lib.util.Util;
 public class Rules {
 
     /**
-     * Specifies the maximum length allowed for a node name.
+     * Maximum length of the base node name.
      */
     public static final int NAME_MAX_LENGTH = 127;
+
+    /**
+     * Maximum length of a node name including its generation suffix.
+     */
+    public static final int NAME_WITH_GENERATION_MAX_LENGTH = 135;
 
     /**
      * A constant defining the set of punctuation characters that are allowed

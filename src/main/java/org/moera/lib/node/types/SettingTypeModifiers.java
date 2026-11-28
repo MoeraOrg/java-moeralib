@@ -13,6 +13,8 @@ public class SettingTypeModifiers extends Structure implements Cloneable {
     private String min;
     private String max;
     private Boolean multiline;
+    private Boolean nodeName;
+    private String separator;
     private Boolean never;
     private Boolean always;
     private List<SettingValueChoice> items;
@@ -96,6 +98,47 @@ public class SettingTypeModifiers extends Structure implements Cloneable {
      */
     public void setMultiline(Boolean multiline) {
         this.multiline = multiline;
+    }
+
+    /**
+     * Retrieves (<code>string</code>) <code>true</code>, if the value is a node name or a list of node names
+     * .
+     *
+     * @return the value
+     */
+    public Boolean getNodeName() {
+        return nodeName;
+    }
+
+    /**
+     * Sets (<code>string</code>) <code>true</code>, if the value is a node name or a list of node names
+     * .
+     *
+     * @param nodeName the value to be set
+     */
+    public void setNodeName(Boolean nodeName) {
+        this.nodeName = nodeName;
+    }
+
+    /**
+     * Retrieves (<code>string</code>) a non-empty separator indicates that the value is a list delimited by this
+     * string
+     * .
+     *
+     * @return the value
+     */
+    public String getSeparator() {
+        return separator;
+    }
+
+    /**
+     * Sets (<code>string</code>) a non-empty separator indicates that the value is a list delimited by this string
+     * .
+     *
+     * @param separator the value to be set
+     */
+    public void setSeparator(String separator) {
+        this.separator = separator;
     }
 
     /**

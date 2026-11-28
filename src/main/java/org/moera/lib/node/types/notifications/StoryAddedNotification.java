@@ -19,6 +19,8 @@ public class StoryAddedNotification extends SubscriberNotification {
     private String feedName;
     private StoryType storyType;
     private String postingId;
+    private String remoteNodeName;
+    private String remotePostingId;
 
     public StoryAddedNotification() {
         super(NotificationType.STORY_ADDED);
@@ -96,12 +98,50 @@ public class StoryAddedNotification extends SubscriberNotification {
         this.postingId = postingId;
     }
 
+    /**
+     * Retrieves name of the remote node mentioned in the story, if any.
+     *
+     * @return the value
+     */
+    public String getRemoteNodeName() {
+        return remoteNodeName;
+    }
+
+    /**
+     * Sets name of the remote node mentioned in the story, if any.
+     *
+     * @param remoteNodeName the value to be set
+     */
+    public void setRemoteNodeName(String remoteNodeName) {
+        this.remoteNodeName = remoteNodeName;
+    }
+
+    /**
+     * Retrieves ID of the posting on the remote node mentioned in the story, if any.
+     *
+     * @return the value
+     */
+    public String getRemotePostingId() {
+        return remotePostingId;
+    }
+
+    /**
+     * Sets ID of the posting on the remote node mentioned in the story, if any.
+     *
+     * @param remotePostingId the value to be set
+     */
+    public void setRemotePostingId(String remotePostingId) {
+        this.remotePostingId = remotePostingId;
+    }
+
     @Override
     public void validate() {
         super.validate();
         ValidationUtil.maxSize(storyId, 40, "story.story-id.wrong-size");
         ValidationUtil.maxSize(feedName, 63, "story.feed-name.wrong-size");
         ValidationUtil.maxSize(postingId, 40, "story.posting-id.wrong-size");
+        ValidationUtil.maxSize(remoteNodeName, 135, "story.remote-node-name.wrong-size");
+        ValidationUtil.maxSize(remotePostingId, 40, "story.remote-posting-id.wrong-size");
     }
 
     @Override
@@ -111,6 +151,8 @@ public class StoryAddedNotification extends SubscriberNotification {
         parameters.add(LogPair.of("feedName", LogUtil.format(feedName)));
         parameters.add(LogPair.of("storyType", LogUtil.format(storyType.toString())));
         parameters.add(LogPair.of("postingId", LogUtil.format(postingId)));
+        parameters.add(LogPair.of("remoteNodeName", LogUtil.format(remoteNodeName)));
+        parameters.add(LogPair.of("remotePostingId", LogUtil.format(remotePostingId)));
     }
 
 }

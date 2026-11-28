@@ -20,6 +20,7 @@ public class StorySummaryData extends Structure implements Cloneable {
     private List<StorySummaryReaction> reactions;
     private Integer totalReactions;
     private List<StorySummaryNode> sharings;
+    private List<StorySummaryEntry> references;
     private Integer totalSharings;
     private String feedName;
     private SubscriptionReason subscriptionReason;
@@ -225,6 +226,24 @@ public class StorySummaryData extends Structure implements Cloneable {
      */
     public void setSharings(List<StorySummaryNode> sharings) {
         this.sharings = sharings;
+    }
+
+    /**
+     * Retrieves postings referring to the posting, newest first.
+     *
+     * @return the value
+     */
+    public List<StorySummaryEntry> getReferences() {
+        return references;
+    }
+
+    /**
+     * Sets postings referring to the posting, newest first.
+     *
+     * @param references the value to be set
+     */
+    public void setReferences(List<StorySummaryEntry> references) {
+        this.references = references;
     }
 
     /**
