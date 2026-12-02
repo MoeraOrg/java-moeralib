@@ -4,8 +4,9 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.moera.lib.util.JsonUtil;
 
 /**
  * Represents a JSON-RPC client capable of sending requests to a server and retrieving responses.
@@ -15,9 +16,10 @@ import tools.jackson.databind.ObjectMapper;
  */
 public class JsonRpcClient {
 
+    private static final ObjectMapper OBJECT_MAPPER = JsonUtil.createMapper();
+
     private final Function<JsonRpcRequest, JsonRpcResponse> fetcher;
     private final AtomicInteger id = new AtomicInteger(0);
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * Constructs a new instance of {@code JsonRpcClient} with the specified fetcher function,
@@ -49,7 +51,7 @@ public class JsonRpcClient {
         JsonRpcRequest request = new JsonRpcRequest();
         request.setId(id.incrementAndGet());
         request.setMethod(method);
-        request.setParams(objectMapper.valueToTree(parameters));
+        request.setParams(OBJECT_MAPPER.valueToTree(parameters));
         return convertResponse(result, fetcher.apply(request));
     }
 
@@ -72,7 +74,7 @@ public class JsonRpcClient {
         JsonRpcRequest request = new JsonRpcRequest();
         request.setId(id.incrementAndGet());
         request.setMethod(method);
-        request.setParams(objectMapper.valueToTree(parameters));
+        request.setParams(OBJECT_MAPPER.valueToTree(parameters));
         return convertResponse(result, fetcher.apply(request));
     }
 
@@ -82,7 +84,7 @@ public class JsonRpcClient {
         }
         assert response instanceof JsonRpcResultResponse;
         if (result != null) {
-            return objectMapper.convertValue(((JsonRpcResultResponse) response).getResult(), result);
+            return OBJECT_MAPPER.convertValue(((JsonRpcResultResponse) response).getResult(), result);
         } else {
             return null;
         }

@@ -1,7 +1,7 @@
 package org.moera.lib.jsonrpc;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import tools.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * Represents a JSON-RPC 2.0 request as specified by the JSON-RPC protocol.

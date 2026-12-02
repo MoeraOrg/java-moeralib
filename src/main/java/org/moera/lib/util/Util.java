@@ -1,5 +1,6 @@
 package org.moera.lib.util;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
@@ -20,7 +21,7 @@ public class Util {
      * @return a {@code Timestamp} object representing the current time
      */
     public static Timestamp now() {
-        return Timestamp.from(Instant.now());
+        return toTimestampFromInstant(Instant.now());
     }
 
     /**
@@ -42,7 +43,24 @@ public class Util {
      *         if the input is {@code null}
      */
     public static Timestamp toTimestamp(Long epochSecond) {
-        return epochSecond != null ? Timestamp.from(Instant.ofEpochSecond(epochSecond)) : null;
+        return epochSecond != null ? toTimestampFromInstant(Instant.ofEpochSecond(epochSecond)) : null;
+    }
+
+    /**
+     * Converts an instant to a timestamp while preserving nanosecond precision.
+     *
+     * @param instant the instant to convert
+     * @return the timestamp representing the same instant
+     * @throws IllegalArgumentException if the instant is too large to represent as a timestamp
+     */
+    public static Timestamp toTimestampFromInstant(Instant instant) {
+        try {
+            Timestamp timestamp = new Timestamp(Math.multiplyExact(instant.getEpochSecond(), 1000));
+            timestamp.setNanos(instant.getNano());
+            return timestamp;
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException(e);
+        }
     }
 
     /**
@@ -90,8 +108,22 @@ public class Util {
         return bytes != null ? Base64.getUrlEncoder().withoutPadding().encodeToString(bytes) : null;
     }
 
+    /**
+     * Encodes a string using UTF-8 form encoding, with spaces represented as plus signs.
+     *
+     * @param value the string to encode
+     * @return the form-encoded string
+     */
+    public static String formEncode(String value) {
+        try {
+            return URLEncoder.encode(value, StandardCharsets.UTF_8.name());
+        } catch (UnsupportedEncodingException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     public static String ue(Object s) {
-        return URLEncoder.encode(s.toString(), StandardCharsets.UTF_8).replace("+", "%20");
+        return formEncode(s.toString()).replace("+", "%20");
     }
 
     /**
@@ -104,7 +136,7 @@ public class Util {
     public static String dump(byte[] bytes) {
         StringBuilder buf = new StringBuilder();
         for (byte b : bytes) {
-            if (!buf.isEmpty()) {
+            if (buf.length() != 0) {
                 buf.append(' ');
             }
             buf.append(hexByte(b));
@@ -127,7 +159,7 @@ public class Util {
 
         StringBuilder buf = new StringBuilder();
         for (int i = 0; i < 8; i++) {
-            if (!buf.isEmpty()) {
+            if (buf.length() != 0) {
                 buf.append(' ');
             }
             buf.append(hexByte(bytes[i]));
@@ -148,7 +180,7 @@ public class Util {
      * @return a two-character hexadecimal string representation of the given byte
      */
     public static String hexByte(byte b) {
-        return "%02X".formatted(b >= 0 ? b : 256 + (int) b);
+        return String.format("%02X", b >= 0 ? b : 256 + (int) b);
     }
 
     /**

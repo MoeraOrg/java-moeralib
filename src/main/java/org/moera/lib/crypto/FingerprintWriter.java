@@ -127,7 +127,7 @@ class FingerprintWriter implements AutoCloseable {
             append(value);
         } else {
             throw new FingerprintException(
-                "%s is not a primitive fingerprint element".formatted(obj.getClass().getName())
+                String.format("%s is not a primitive fingerprint element", obj.getClass().getName())
             );
         }
     }
@@ -138,10 +138,12 @@ class FingerprintWriter implements AutoCloseable {
         try {
             for (FieldWithSchema field : schema) {
                 if (field.schema().getClass().isArray()) {
-                    if (!FieldWithSchema.class.isAssignableFrom(field.schema().getClass().componentType())) {
+                    if (!FieldWithSchema.class.isAssignableFrom(field.schema().getClass().getComponentType())) {
                         throw new FingerprintException(
-                            "fingerprint schema should be a String or a FieldWithSchema[], but got %s"
-                                .formatted(field.schema().getClass())
+                            String.format(
+                                "fingerprint schema should be a String or a FieldWithSchema[], but got %s",
+                                field.schema().getClass()
+                            )
                         );
                     }
                     String fieldName = field.name();
@@ -151,7 +153,7 @@ class FingerprintWriter implements AutoCloseable {
                         append(fingerprintValue, (FieldWithSchema[]) field.schema());
                     } else {
                         throw new FingerprintException(
-                            "fingerprint field '%s' should be a Fingerprint".formatted(fieldName)
+                            String.format("fingerprint field '%s' should be a Fingerprint", fieldName)
                         );
                     }
                 } else {

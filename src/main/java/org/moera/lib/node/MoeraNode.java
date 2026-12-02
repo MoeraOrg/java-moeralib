@@ -5,11 +5,11 @@ package org.moera.lib.node;
 import java.nio.file.Path;
 import java.util.Collections;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import org.moera.lib.http.HttpTransport;
 import org.moera.lib.http.QueryParam;
 import org.moera.lib.node.exception.MoeraNodeException;
 import org.moera.lib.node.types.*;
-import tools.jackson.core.type.TypeReference;
 
 /**
  * {@code MoeraNode} is a client for interfacing with Moera nodes using the Moera Node API.
@@ -124,7 +124,7 @@ public class MoeraNode extends NodeApiClient {
      * @return RemotePostingVerificationInfo
      */
     public RemotePostingVerificationInfo getRemotePostingVerificationStatus(String id) throws MoeraNodeException {
-        var location = "/async-operations/remote-posting-verification/%s".formatted(ue(id));
+        var location = String.format("/async-operations/remote-posting-verification/%s", ue(id));
         var returnTypeRef = new TypeReference<RemotePostingVerificationInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -137,7 +137,7 @@ public class MoeraNode extends NodeApiClient {
      * @return RemoteReactionVerificationInfo
      */
     public RemoteReactionVerificationInfo getRemoteReactionVerificationStatus(String id) throws MoeraNodeException {
-        var location = "/async-operations/remote-reaction-verification/%s".formatted(ue(id));
+        var location = String.format("/async-operations/remote-reaction-verification/%s", ue(id));
         var returnTypeRef = new TypeReference<RemoteReactionVerificationInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -174,7 +174,7 @@ public class MoeraNode extends NodeApiClient {
      * @return AvatarInfo
      */
     public AvatarInfo getAvatar(String id) throws MoeraNodeException {
-        var location = "/avatars/%s".formatted(ue(id));
+        var location = String.format("/avatars/%s", ue(id));
         var returnTypeRef = new TypeReference<AvatarInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -186,7 +186,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteAvatar(String id) throws MoeraNodeException {
-        var location = "/avatars/%s".formatted(ue(id));
+        var location = String.format("/avatars/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -224,7 +224,7 @@ public class MoeraNode extends NodeApiClient {
      * @return BlockedInstantInfo
      */
     public BlockedInstantInfo getBlockedInstant(String id) throws MoeraNodeException {
-        var location = "/blocked-instants/%s".formatted(ue(id));
+        var location = String.format("/blocked-instants/%s", ue(id));
         var returnTypeRef = new TypeReference<BlockedInstantInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -236,7 +236,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result unblockInstant(String id) throws MoeraNodeException {
-        var location = "/blocked-instants/%s".formatted(ue(id));
+        var location = String.format("/blocked-instants/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -273,7 +273,7 @@ public class MoeraNode extends NodeApiClient {
      * @return BlockedUserInfo
      */
     public BlockedUserInfo getBlockedUser(String id) throws MoeraNodeException {
-        var location = "/people/blocked-users/%s".formatted(ue(id));
+        var location = String.format("/people/blocked-users/%s", ue(id));
         var returnTypeRef = new TypeReference<BlockedUserInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -285,7 +285,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result unblockUser(String id) throws MoeraNodeException {
-        var location = "/people/blocked-users/%s".formatted(ue(id));
+        var location = String.format("/people/blocked-users/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -321,7 +321,7 @@ public class MoeraNode extends NodeApiClient {
      * @return BlockedByUserInfo
      */
     public BlockedByUserInfo getBlockedByUser(String id) throws MoeraNodeException {
-        var location = "/people/blocked-by-users/%s".formatted(ue(id));
+        var location = String.format("/people/blocked-by-users/%s", ue(id));
         var returnTypeRef = new TypeReference<BlockedByUserInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -379,7 +379,7 @@ public class MoeraNode extends NodeApiClient {
     public CommentsSliceInfo getCommentsSlice(
         String postingId, Long after, Long before, Integer limit
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments".formatted(ue(postingId));
+        var location = String.format("/postings/%s/comments", ue(postingId));
         var params = new QueryParam[] {
             QueryParam.of("after", after),
             QueryParam.of("before", before),
@@ -399,7 +399,7 @@ public class MoeraNode extends NodeApiClient {
      * @return CommentCreated
      */
     public CommentCreated createComment(String postingId, CommentText comment) throws MoeraNodeException {
-        var location = "/postings/%s/comments".formatted(ue(postingId));
+        var location = String.format("/postings/%s/comments", ue(postingId));
         var returnTypeRef = new TypeReference<CommentCreated>() {};
         return call(location, null, "POST", comment, returnTypeRef);
     }
@@ -416,7 +416,7 @@ public class MoeraNode extends NodeApiClient {
         String postingId, String commentId, boolean withSource
     ) throws MoeraNodeException {
         var include = commaSeparatedFlags(QueryParam.of("source", withSource));
-        var location = "/postings/%s/comments/%s".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s", ue(postingId), ue(commentId));
         var params = new QueryParam[] {
             QueryParam.of("include", include)
         };
@@ -432,7 +432,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result updateAllComments(String postingId, CommentMassAttributes attributes) throws MoeraNodeException {
-        var location = "/postings/%s/comments".formatted(ue(postingId));
+        var location = String.format("/postings/%s/comments", ue(postingId));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "PUT", attributes, returnTypeRef);
     }
@@ -449,7 +449,7 @@ public class MoeraNode extends NodeApiClient {
     public CommentInfo updateComment(
         String postingId, String commentId, CommentText comment
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s", ue(postingId), ue(commentId));
         var returnTypeRef = new TypeReference<CommentInfo>() {};
         return call(location, null, "PUT", comment, returnTypeRef);
     }
@@ -463,7 +463,7 @@ public class MoeraNode extends NodeApiClient {
      * @return CommentTotalInfo
      */
     public CommentTotalInfo deleteComment(String postingId, String commentId) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s", ue(postingId), ue(commentId));
         var returnTypeRef = new TypeReference<CommentTotalInfo>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -478,7 +478,7 @@ public class MoeraNode extends NodeApiClient {
     public PostingInfo[] getPostingsAttachedToComment(
         String postingId, String commentId
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/attached".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s/attached", ue(postingId), ue(commentId));
         var returnTypeRef = new TypeReference<PostingInfo[]>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -491,7 +491,7 @@ public class MoeraNode extends NodeApiClient {
      * @return CommentRevisionInfo[]
      */
     public CommentRevisionInfo[] getCommentRevisions(String postingId, String commentId) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/revisions".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s/revisions", ue(postingId), ue(commentId));
         var returnTypeRef = new TypeReference<CommentRevisionInfo[]>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -507,7 +507,7 @@ public class MoeraNode extends NodeApiClient {
     public CommentRevisionInfo getCommentRevision(
         String postingId, String commentId, String id
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/revisions/%s".formatted(ue(postingId), ue(commentId), ue(id));
+        var location = String.format("/postings/%s/comments/%s/revisions/%s", ue(postingId), ue(commentId), ue(id));
         var returnTypeRef = new TypeReference<CommentRevisionInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -526,7 +526,7 @@ public class MoeraNode extends NodeApiClient {
     public ReactionCreated createCommentReaction(
         String postingId, String commentId, ReactionDescription reaction
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/reactions".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s/reactions", ue(postingId), ue(commentId));
         var returnTypeRef = new TypeReference<ReactionCreated>() {};
         return call(location, null, "POST", reaction, returnTypeRef);
     }
@@ -543,7 +543,9 @@ public class MoeraNode extends NodeApiClient {
     public ReactionInfo updateCommentReaction(
         String postingId, String commentId, String ownerName, ReactionOverride reaction
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/reactions/%s".formatted(ue(postingId), ue(commentId), ue(ownerName));
+        var location = String.format(
+            "/postings/%s/comments/%s/reactions/%s", ue(postingId), ue(commentId), ue(ownerName)
+        );
         var returnTypeRef = new TypeReference<ReactionInfo>() {};
         return call(location, null, "PUT", reaction, returnTypeRef);
     }
@@ -565,7 +567,7 @@ public class MoeraNode extends NodeApiClient {
     public ReactionsSliceInfo getCommentReactionsSlice(
         String postingId, String commentId, Boolean negative, Integer emoji, Long before, Integer limit
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/reactions".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s/reactions", ue(postingId), ue(commentId));
         var params = new QueryParam[] {
             QueryParam.of("negative", negative),
             QueryParam.of("emoji", emoji),
@@ -588,7 +590,9 @@ public class MoeraNode extends NodeApiClient {
     public ReactionInfo getCommentReaction(
         String postingId, String commentId, String ownerName
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/reactions/%s".formatted(ue(postingId), ue(commentId), ue(ownerName));
+        var location = String.format(
+            "/postings/%s/comments/%s/reactions/%s", ue(postingId), ue(commentId), ue(ownerName)
+        );
         var returnTypeRef = new TypeReference<ReactionInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -601,7 +605,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteAllCommentReactions(String postingId, String commentId) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/reactions".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s/reactions", ue(postingId), ue(commentId));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -617,7 +621,9 @@ public class MoeraNode extends NodeApiClient {
     public ReactionTotalsInfo deleteCommentReaction(
         String postingId, String commentId, String ownerName
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/reactions/%s".formatted(ue(postingId), ue(commentId), ue(ownerName));
+        var location = String.format(
+            "/postings/%s/comments/%s/reactions/%s", ue(postingId), ue(commentId), ue(ownerName)
+        );
         var returnTypeRef = new TypeReference<ReactionTotalsInfo>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -632,7 +638,7 @@ public class MoeraNode extends NodeApiClient {
     public ReactionTotalsInfo getCommentReactionTotals(
         String postingId, String commentId
     ) throws MoeraNodeException {
-        var location = "/postings/%s/comments/%s/reaction-totals".formatted(ue(postingId), ue(commentId));
+        var location = String.format("/postings/%s/comments/%s/reaction-totals", ue(postingId), ue(commentId));
         var returnTypeRef = new TypeReference<ReactionTotalsInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -773,7 +779,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PostingInfo
      */
     public PostingInfo getDeletedPosting(String id) throws MoeraNodeException {
-        var location = "/deleted-postings/%s".formatted(ue(id));
+        var location = String.format("/deleted-postings/%s", ue(id));
         var returnTypeRef = new TypeReference<PostingInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -785,7 +791,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PostingInfo
      */
     public PostingInfo restoreDeletedPosting(String id) throws MoeraNodeException {
-        var location = "/deleted-postings/%s/restore".formatted(ue(id));
+        var location = String.format("/deleted-postings/%s/restore", ue(id));
         var returnTypeRef = new TypeReference<PostingInfo>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
     }
@@ -801,7 +807,7 @@ public class MoeraNode extends NodeApiClient {
     public PostingRevisionInfo[] getDeletePostingRevisions(
         String postingId, Integer limit
     ) throws MoeraNodeException {
-        var location = "/deleted-postings/%s/revisions".formatted(ue(postingId));
+        var location = String.format("/deleted-postings/%s/revisions", ue(postingId));
         var params = new QueryParam[] {
             QueryParam.of("limit", limit)
         };
@@ -817,7 +823,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PostingRevisionInfo
      */
     public PostingRevisionInfo getDeletedPostingRevision(String postingId, String id) throws MoeraNodeException {
-        var location = "/deleted-postings/%s/revisions/%s".formatted(ue(postingId), ue(id));
+        var location = String.format("/deleted-postings/%s/revisions/%s", ue(postingId), ue(id));
         var returnTypeRef = new TypeReference<PostingRevisionInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -833,7 +839,7 @@ public class MoeraNode extends NodeApiClient {
     public PostingRevisionInfo restoreDeletedPostingRevision(
         String postingId, String id
     ) throws MoeraNodeException {
-        var location = "/postings/%s/revisions/%s/restore".formatted(ue(postingId), ue(id));
+        var location = String.format("/postings/%s/revisions/%s/restore", ue(postingId), ue(id));
         var returnTypeRef = new TypeReference<PostingRevisionInfo>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
     }
@@ -857,7 +863,7 @@ public class MoeraNode extends NodeApiClient {
      * @return DomainInfo
      */
     public DomainInfo getDomain(String name) throws MoeraNodeException {
-        var location = "/domains/%s".formatted(ue(name));
+        var location = String.format("/domains/%s", ue(name));
         var returnTypeRef = new TypeReference<DomainInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -886,7 +892,7 @@ public class MoeraNode extends NodeApiClient {
      * @return DomainInfo
      */
     public DomainInfo updateDomain(String name, DomainAttributes domain) throws MoeraNodeException {
-        var location = "/domains/%s".formatted(ue(name));
+        var location = String.format("/domains/%s", ue(name));
         var returnTypeRef = new TypeReference<DomainInfo>() {};
         return call(location, null, "PUT", domain, returnTypeRef);
     }
@@ -899,7 +905,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteDomain(String name) throws MoeraNodeException {
-        var location = "/domains/%s".formatted(ue(name));
+        var location = String.format("/domains/%s", ue(name));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -968,7 +974,7 @@ public class MoeraNode extends NodeApiClient {
      * @return DraftInfo
      */
     public DraftInfo getDraft(String id) throws MoeraNodeException {
-        var location = "/drafts/%s".formatted(ue(id));
+        var location = String.format("/drafts/%s", ue(id));
         var returnTypeRef = new TypeReference<DraftInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -981,7 +987,7 @@ public class MoeraNode extends NodeApiClient {
      * @return DraftInfo
      */
     public DraftInfo updateDraft(String id, DraftText draft) throws MoeraNodeException {
-        var location = "/drafts/%s".formatted(ue(id));
+        var location = String.format("/drafts/%s", ue(id));
         var returnTypeRef = new TypeReference<DraftInfo>() {};
         return call(location, null, "PUT", draft, returnTypeRef);
     }
@@ -993,7 +999,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteDraft(String id) throws MoeraNodeException {
-        var location = "/drafts/%s".formatted(ue(id));
+        var location = String.format("/drafts/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -1027,7 +1033,7 @@ public class MoeraNode extends NodeApiClient {
      * @return FeedInfo
      */
     public FeedInfo getFeedGeneral(String feedName) throws MoeraNodeException {
-        var location = "/feeds/%s".formatted(ue(feedName));
+        var location = String.format("/feeds/%s", ue(feedName));
         var returnTypeRef = new TypeReference<FeedInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1039,7 +1045,7 @@ public class MoeraNode extends NodeApiClient {
      * @return FeedStatus
      */
     public FeedStatus getFeedStatus(String feedName) throws MoeraNodeException {
-        var location = "/feeds/%s/status".formatted(ue(feedName));
+        var location = String.format("/feeds/%s/status", ue(feedName));
         var returnTypeRef = new TypeReference<FeedStatus>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1052,7 +1058,7 @@ public class MoeraNode extends NodeApiClient {
      * @return FeedStatus
      */
     public FeedStatus updateFeedStatus(String feedName, FeedStatusChange change) throws MoeraNodeException {
-        var location = "/feeds/%s/status".formatted(ue(feedName));
+        var location = String.format("/feeds/%s/status", ue(feedName));
         var returnTypeRef = new TypeReference<FeedStatus>() {};
         return call(location, null, "PUT", change, returnTypeRef);
     }
@@ -1072,7 +1078,7 @@ public class MoeraNode extends NodeApiClient {
     public FeedSliceInfo getFeedSlice(
         String feedName, Long after, Long before, Integer limit
     ) throws MoeraNodeException {
-        var location = "/feeds/%s/stories".formatted(ue(feedName));
+        var location = String.format("/feeds/%s/stories", ue(feedName));
         var params = new QueryParam[] {
             QueryParam.of("after", after),
             QueryParam.of("before", before),
@@ -1106,7 +1112,7 @@ public class MoeraNode extends NodeApiClient {
         String feedName, StoryType type, String receiver, String receiverid, String postingid, Boolean recommended,
         Boolean unrestricted
     ) throws MoeraNodeException {
-        var location = "/feeds/%s/stories".formatted(ue(feedName));
+        var location = String.format("/feeds/%s/stories", ue(feedName));
         var params = new QueryParam[] {
             QueryParam.of("type", type),
             QueryParam.of("receiver", receiver),
@@ -1137,7 +1143,7 @@ public class MoeraNode extends NodeApiClient {
      * @return FriendGroupInfo
      */
     public FriendGroupInfo getFriendGroup(String id) throws MoeraNodeException {
-        var location = "/people/friends/groups/%s".formatted(ue(id));
+        var location = String.format("/people/friends/groups/%s", ue(id));
         var returnTypeRef = new TypeReference<FriendGroupInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1164,7 +1170,7 @@ public class MoeraNode extends NodeApiClient {
     public FriendGroupInfo updateFriendGroup(
         String id, FriendGroupDescription friendGroup
     ) throws MoeraNodeException {
-        var location = "/people/friends/groups/%s".formatted(ue(id));
+        var location = String.format("/people/friends/groups/%s", ue(id));
         var returnTypeRef = new TypeReference<FriendGroupInfo>() {};
         return call(location, null, "PUT", friendGroup, returnTypeRef);
     }
@@ -1176,7 +1182,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteFriendGroup(String id) throws MoeraNodeException {
-        var location = "/people/friends/groups/%s".formatted(ue(id));
+        var location = String.format("/people/friends/groups/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -1203,7 +1209,7 @@ public class MoeraNode extends NodeApiClient {
      * @return FriendInfo
      */
     public FriendInfo getFriend(String name) throws MoeraNodeException {
-        var location = "/people/friends/%s".formatted(ue(name));
+        var location = String.format("/people/friends/%s", ue(name));
         var returnTypeRef = new TypeReference<FriendInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1240,7 +1246,7 @@ public class MoeraNode extends NodeApiClient {
      * @return FriendOfInfo
      */
     public FriendOfInfo getFriendOf(String name) throws MoeraNodeException {
-        var location = "/people/friend-ofs/%s".formatted(ue(name));
+        var location = String.format("/people/friend-ofs/%s", ue(name));
         var returnTypeRef = new TypeReference<FriendOfInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1263,7 +1269,7 @@ public class MoeraNode extends NodeApiClient {
      * @return GrantInfo
      */
     public GrantInfo getGrant(String nodeName) throws MoeraNodeException {
-        var location = "/grants/%s".formatted(ue(nodeName));
+        var location = String.format("/grants/%s", ue(nodeName));
         var returnTypeRef = new TypeReference<GrantInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1276,7 +1282,7 @@ public class MoeraNode extends NodeApiClient {
      * @return GrantInfo
      */
     public GrantInfo grantOrRevoke(String nodeName, GrantChange change) throws MoeraNodeException {
-        var location = "/grants/%s".formatted(ue(nodeName));
+        var location = String.format("/grants/%s", ue(nodeName));
         var returnTypeRef = new TypeReference<GrantInfo>() {};
         return call(location, null, "PUT", change, returnTypeRef);
     }
@@ -1288,7 +1294,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result revokeAll(String nodeName) throws MoeraNodeException {
-        var location = "/grants/%s".formatted(ue(nodeName));
+        var location = String.format("/grants/%s", ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -1353,7 +1359,7 @@ public class MoeraNode extends NodeApiClient {
         String id, Integer width, Boolean download, String grant, Boolean ignoremalware,
         ResponseConsumer responseConsumer
     ) throws MoeraNodeException {
-        var location = "/media/private/%s/data".formatted(ue(id));
+        var location = String.format("/media/private/%s/data", ue(id));
         var params = new QueryParam[] {
             QueryParam.of("width", width),
             QueryParam.of("download", download),
@@ -1371,7 +1377,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PrivateMediaFileInfo
      */
     public PrivateMediaFileInfo getPrivateMediaInfo(String id, String grant) throws MoeraNodeException {
-        var location = "/media/private/%s/info".formatted(ue(id));
+        var location = String.format("/media/private/%s/info", ue(id));
         var params = new QueryParam[] {
             QueryParam.of("grant", grant)
         };
@@ -1389,7 +1395,7 @@ public class MoeraNode extends NodeApiClient {
     public PrivateMediaFileInfo updatePrivateMediaInfo(
         String id, PrivateMediaFileAttributes attributes
     ) throws MoeraNodeException {
-        var location = "/media/private/%s/info".formatted(ue(id));
+        var location = String.format("/media/private/%s/info", ue(id));
         var returnTypeRef = new TypeReference<PrivateMediaFileInfo>() {};
         return call(location, null, "PUT", attributes, returnTypeRef);
     }
@@ -1420,7 +1426,7 @@ public class MoeraNode extends NodeApiClient {
     public void getPublicMedia(
         String id, Integer width, Boolean download, ResponseConsumer responseConsumer
     ) throws MoeraNodeException {
-        var location = "/media/public/%s/data".formatted(ue(id));
+        var location = String.format("/media/public/%s/data", ue(id));
         var params = new QueryParam[] {
             QueryParam.of("width", width),
             QueryParam.of("download", download)
@@ -1435,7 +1441,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PublicMediaFileInfo
      */
     public PublicMediaFileInfo getPublicMediaInfo(String id) throws MoeraNodeException {
-        var location = "/media/public/%s/info".formatted(ue(id));
+        var location = String.format("/media/public/%s/info", ue(id));
         var returnTypeRef = new TypeReference<PublicMediaFileInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1459,7 +1465,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteMediaLease(String id) throws MoeraNodeException {
-        var location = "/media/leases/%s".formatted(ue(id));
+        var location = String.format("/media/leases/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -1483,7 +1489,7 @@ public class MoeraNode extends NodeApiClient {
      * @return MediaUploadInfo
      */
     public MediaUploadInfo getMediaUpload(String id) throws MoeraNodeException {
-        var location = "/media/upload/%s".formatted(ue(id));
+        var location = String.format("/media/upload/%s", ue(id));
         var returnTypeRef = new TypeReference<MediaUploadInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1500,7 +1506,7 @@ public class MoeraNode extends NodeApiClient {
     public MediaUploadInfo uploadMediaChunk(
         String id, int chunk, Path body, String contentType
     ) throws MoeraNodeException {
-        var location = "/media/upload/%s/%s".formatted(ue(id), ue(chunk));
+        var location = String.format("/media/upload/%s/%s", ue(id), ue(chunk));
         var returnTypeRef = new TypeReference<MediaUploadInfo>() {};
         return call(location, null, "PUT", body, contentType, returnTypeRef);
     }
@@ -1512,7 +1518,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteMediaUpload(String id) throws MoeraNodeException {
-        var location = "/media/upload/%s".formatted(ue(id));
+        var location = String.format("/media/upload/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -1668,7 +1674,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PostingInfo
      */
     public PostingInfo updatePosting(String id, PostingText posting) throws MoeraNodeException {
-        var location = "/postings/%s".formatted(ue(id));
+        var location = String.format("/postings/%s", ue(id));
         var returnTypeRef = new TypeReference<PostingInfo>() {};
         return call(location, null, "PUT", posting, returnTypeRef);
     }
@@ -1682,7 +1688,7 @@ public class MoeraNode extends NodeApiClient {
      */
     public PostingInfo getPosting(String id, boolean withSource) throws MoeraNodeException {
         var include = commaSeparatedFlags(QueryParam.of("source", withSource));
-        var location = "/postings/%s".formatted(ue(id));
+        var location = String.format("/postings/%s", ue(id));
         var params = new QueryParam[] {
             QueryParam.of("include", include)
         };
@@ -1698,7 +1704,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deletePosting(String id) throws MoeraNodeException {
-        var location = "/postings/%s".formatted(ue(id));
+        var location = String.format("/postings/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -1711,7 +1717,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result republishPosting(String id, PostingRepublishAttributes attributes) throws MoeraNodeException {
-        var location = "/postings/%s/republish".formatted(ue(id));
+        var location = String.format("/postings/%s/republish", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", attributes, returnTypeRef);
     }
@@ -1723,7 +1729,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PostingInfo[]
      */
     public PostingInfo[] getPostingsAttachedToPosting(String id) throws MoeraNodeException {
-        var location = "/postings/%s/attached".formatted(ue(id));
+        var location = String.format("/postings/%s/attached", ue(id));
         var returnTypeRef = new TypeReference<PostingInfo[]>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1737,7 +1743,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PostingRevisionInfo[]
      */
     public PostingRevisionInfo[] getPostingRevisions(String postingId, Integer limit) throws MoeraNodeException {
-        var location = "/postings/%s/revisions".formatted(ue(postingId));
+        var location = String.format("/postings/%s/revisions", ue(postingId));
         var params = new QueryParam[] {
             QueryParam.of("limit", limit)
         };
@@ -1753,7 +1759,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PostingRevisionInfo
      */
     public PostingRevisionInfo getPostingRevision(String postingId, String id) throws MoeraNodeException {
-        var location = "/postings/%s/revisions/%s".formatted(ue(postingId), ue(id));
+        var location = String.format("/postings/%s/revisions/%s", ue(postingId), ue(id));
         var returnTypeRef = new TypeReference<PostingRevisionInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1766,7 +1772,7 @@ public class MoeraNode extends NodeApiClient {
      * @return PostingRevisionInfo
      */
     public PostingRevisionInfo restorePostingRevision(String postingId, String id) throws MoeraNodeException {
-        var location = "/postings/%s/revisions/%s/restore".formatted(ue(postingId), ue(id));
+        var location = String.format("/postings/%s/revisions/%s/restore", ue(postingId), ue(id));
         var returnTypeRef = new TypeReference<PostingRevisionInfo>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
     }
@@ -1784,7 +1790,7 @@ public class MoeraNode extends NodeApiClient {
     public ReactionCreated createPostingReaction(
         String postingId, ReactionDescription reaction
     ) throws MoeraNodeException {
-        var location = "/postings/%s/reactions".formatted(ue(postingId));
+        var location = String.format("/postings/%s/reactions", ue(postingId));
         var returnTypeRef = new TypeReference<ReactionCreated>() {};
         return call(location, null, "POST", reaction, returnTypeRef);
     }
@@ -1805,7 +1811,7 @@ public class MoeraNode extends NodeApiClient {
     public ReactionsSliceInfo getPostingReactionsSlice(
         String postingId, Boolean negative, Integer emoji, Long before, Integer limit
     ) throws MoeraNodeException {
-        var location = "/postings/%s/reactions".formatted(ue(postingId));
+        var location = String.format("/postings/%s/reactions", ue(postingId));
         var params = new QueryParam[] {
             QueryParam.of("negative", negative),
             QueryParam.of("emoji", emoji),
@@ -1827,7 +1833,7 @@ public class MoeraNode extends NodeApiClient {
     public ReactionInfo updatePostingReaction(
         String postingId, String ownerName, ReactionOverride reaction
     ) throws MoeraNodeException {
-        var location = "/postings/%s/reactions/%s".formatted(ue(postingId), ue(ownerName));
+        var location = String.format("/postings/%s/reactions/%s", ue(postingId), ue(ownerName));
         var returnTypeRef = new TypeReference<ReactionInfo>() {};
         return call(location, null, "PUT", reaction, returnTypeRef);
     }
@@ -1841,7 +1847,7 @@ public class MoeraNode extends NodeApiClient {
      * @return ReactionInfo
      */
     public ReactionInfo getPostingReaction(String postingId, String ownerName) throws MoeraNodeException {
-        var location = "/postings/%s/reactions/%s".formatted(ue(postingId), ue(ownerName));
+        var location = String.format("/postings/%s/reactions/%s", ue(postingId), ue(ownerName));
         var returnTypeRef = new TypeReference<ReactionInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1853,7 +1859,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteAllPostingReactions(String postingId) throws MoeraNodeException {
-        var location = "/postings/%s/reactions".formatted(ue(postingId));
+        var location = String.format("/postings/%s/reactions", ue(postingId));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -1866,7 +1872,7 @@ public class MoeraNode extends NodeApiClient {
      * @return ReactionTotalsInfo
      */
     public ReactionTotalsInfo deletePostingReaction(String postingId, String ownerName) throws MoeraNodeException {
-        var location = "/postings/%s/reactions/%s".formatted(ue(postingId), ue(ownerName));
+        var location = String.format("/postings/%s/reactions/%s", ue(postingId), ue(ownerName));
         var returnTypeRef = new TypeReference<ReactionTotalsInfo>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -1891,7 +1897,7 @@ public class MoeraNode extends NodeApiClient {
      * @return ReactionTotalsInfo
      */
     public ReactionTotalsInfo getPostingReactionTotals(String postingId) throws MoeraNodeException {
-        var location = "/postings/%s/reaction-totals".formatted(ue(postingId));
+        var location = String.format("/postings/%s/reaction-totals", ue(postingId));
         var returnTypeRef = new TypeReference<ReactionTotalsInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -1924,7 +1930,7 @@ public class MoeraNode extends NodeApiClient {
     public SharingsSliceInfo getPostingSharings(
         String postingId, Long before, Integer limit
     ) throws MoeraNodeException {
-        var location = "/postings/%s/sharings".formatted(ue(postingId));
+        var location = String.format("/postings/%s/sharings", ue(postingId));
         var params = new QueryParam[] {
             QueryParam.of("before", before),
             QueryParam.of("limit", limit)
@@ -2098,7 +2104,7 @@ public class MoeraNode extends NodeApiClient {
     public Result acceptRecommendedPosting(
         String nodeName, String postingId, String feed
     ) throws MoeraNodeException {
-        var location = "/recommendations/postings/accepted/%s/%s".formatted(ue(nodeName), ue(postingId));
+        var location = String.format("/recommendations/postings/accepted/%s/%s", ue(nodeName), ue(postingId));
         var params = new QueryParam[] {
             QueryParam.of("feed", feed)
         };
@@ -2118,7 +2124,7 @@ public class MoeraNode extends NodeApiClient {
     public Result rejectRecommendedPosting(
         String nodeName, String postingId, String feed
     ) throws MoeraNodeException {
-        var location = "/recommendations/postings/rejected/%s/%s".formatted(ue(nodeName), ue(postingId));
+        var location = String.format("/recommendations/postings/rejected/%s/%s", ue(nodeName), ue(postingId));
         var params = new QueryParam[] {
             QueryParam.of("feed", feed)
         };
@@ -2153,7 +2159,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result excludeNodeFromRecommendations(String nodeName) throws MoeraNodeException {
-        var location = "/recommendations/nodes/excluded/%s".formatted(ue(nodeName));
+        var location = String.format("/recommendations/nodes/excluded/%s", ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
     }
@@ -2165,7 +2171,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result allowNodeInRecommendations(String nodeName) throws MoeraNodeException {
-        var location = "/recommendations/nodes/excluded/%s".formatted(ue(nodeName));
+        var location = String.format("/recommendations/nodes/excluded/%s", ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -2178,7 +2184,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result askRemoteNode(String nodeName, AskDescription details) throws MoeraNodeException {
-        var location = "/nodes/%s/ask".formatted(ue(nodeName));
+        var location = String.format("/nodes/%s/ask", ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", details, returnTypeRef);
     }
@@ -2194,7 +2200,7 @@ public class MoeraNode extends NodeApiClient {
     public Result createRemoteComment(
         String nodeName, String postingId, CommentSourceText comment
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/comments".formatted(ue(nodeName), ue(postingId));
+        var location = String.format("/nodes/%s/postings/%s/comments", ue(nodeName), ue(postingId));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", comment, returnTypeRef);
     }
@@ -2211,7 +2217,9 @@ public class MoeraNode extends NodeApiClient {
     public Result updateRemoteComment(
         String nodeName, String postingId, String commentId, CommentSourceText comment
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/comments/%s".formatted(ue(nodeName), ue(postingId), ue(commentId));
+        var location = String.format(
+            "/nodes/%s/postings/%s/comments/%s", ue(nodeName), ue(postingId), ue(commentId)
+        );
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "PUT", comment, returnTypeRef);
     }
@@ -2227,7 +2235,9 @@ public class MoeraNode extends NodeApiClient {
     public Result deleteRemoteComment(
         String nodeName, String postingId, String commentId
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/comments/%s".formatted(ue(nodeName), ue(postingId), ue(commentId));
+        var location = String.format(
+            "/nodes/%s/postings/%s/comments/%s", ue(nodeName), ue(postingId), ue(commentId)
+        );
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -2243,7 +2253,9 @@ public class MoeraNode extends NodeApiClient {
     public AsyncOperationCreated verifyRemoteComment(
         String nodeName, String postingId, String commentId
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/comments/%s/verify".formatted(ue(nodeName), ue(postingId), ue(commentId));
+        var location = String.format(
+            "/nodes/%s/postings/%s/comments/%s/verify", ue(nodeName), ue(postingId), ue(commentId)
+        );
         var returnTypeRef = new TypeReference<AsyncOperationCreated>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
     }
@@ -2260,8 +2272,8 @@ public class MoeraNode extends NodeApiClient {
     public Result createRemoteCommentReaction(
         String nodeName, String postingId, String commentId, ReactionAttributes reaction
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/comments/%s/reactions".formatted(
-            ue(nodeName), ue(postingId), ue(commentId)
+        var location = String.format(
+            "/nodes/%s/postings/%s/comments/%s/reactions", ue(nodeName), ue(postingId), ue(commentId)
         );
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", reaction, returnTypeRef);
@@ -2278,8 +2290,8 @@ public class MoeraNode extends NodeApiClient {
     public Result deleteRemoteCommentReaction(
         String nodeName, String postingId, String commentId
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/comments/%s/reactions".formatted(
-            ue(nodeName), ue(postingId), ue(commentId)
+        var location = String.format(
+            "/nodes/%s/postings/%s/comments/%s/reactions", ue(nodeName), ue(postingId), ue(commentId)
         );
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
@@ -2297,8 +2309,9 @@ public class MoeraNode extends NodeApiClient {
     public AsyncOperationCreated verifyRemoteCommentReaction(
         String nodeName, String postingId, String commentId, String ownerName
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/comments/%s/reactions/%s/verify".formatted(
-            ue(nodeName), ue(postingId), ue(commentId), ue(ownerName)
+        var location = String.format(
+            "/nodes/%s/postings/%s/comments/%s/reactions/%s/verify", ue(nodeName), ue(postingId), ue(commentId),
+            ue(ownerName)
         );
         var returnTypeRef = new TypeReference<AsyncOperationCreated>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
@@ -2315,7 +2328,7 @@ public class MoeraNode extends NodeApiClient {
     public PrivateMediaFileInfo downloadRemoteMedia(
         String nodeName, String id, MediaDownloadAttributes attributes
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/media/private/%s/download".formatted(ue(nodeName), ue(id));
+        var location = String.format("/nodes/%s/media/private/%s/download", ue(nodeName), ue(id));
         var returnTypeRef = new TypeReference<PrivateMediaFileInfo>() {};
         return call(location, null, "POST", attributes, returnTypeRef);
     }
@@ -2328,7 +2341,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result createRemotePosting(String nodeName, PostingSourceText posting) throws MoeraNodeException {
-        var location = "/nodes/%s/postings".formatted(ue(nodeName));
+        var location = String.format("/nodes/%s/postings", ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", posting, returnTypeRef);
     }
@@ -2344,7 +2357,7 @@ public class MoeraNode extends NodeApiClient {
     public Result updateRemotePosting(
         String nodeName, String postingId, PostingSourceText posting
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s".formatted(ue(nodeName), ue(postingId));
+        var location = String.format("/nodes/%s/postings/%s", ue(nodeName), ue(postingId));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "PUT", posting, returnTypeRef);
     }
@@ -2357,7 +2370,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteRemotePosting(String nodeName, String postingId) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s".formatted(ue(nodeName), ue(postingId));
+        var location = String.format("/nodes/%s/postings/%s", ue(nodeName), ue(postingId));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -2373,7 +2386,7 @@ public class MoeraNode extends NodeApiClient {
     public Result republishRemotePosting(
         String nodeName, String id, RemotePostingRepublishAttributes attributes
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/republish".formatted(ue(nodeName), ue(id));
+        var location = String.format("/nodes/%s/postings/%s/republish", ue(nodeName), ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", attributes, returnTypeRef);
     }
@@ -2386,7 +2399,7 @@ public class MoeraNode extends NodeApiClient {
      * @return AsyncOperationCreated
      */
     public AsyncOperationCreated verifyRemotePosting(String nodeName, String id) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/verify".formatted(ue(nodeName), ue(id));
+        var location = String.format("/nodes/%s/postings/%s/verify", ue(nodeName), ue(id));
         var returnTypeRef = new TypeReference<AsyncOperationCreated>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
     }
@@ -2402,7 +2415,9 @@ public class MoeraNode extends NodeApiClient {
     public AsyncOperationCreated verifyRemotePostingRevision(
         String nodeName, String id, String revisionId
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/revisions/%s/verify".formatted(ue(nodeName), ue(id), ue(revisionId));
+        var location = String.format(
+            "/nodes/%s/postings/%s/revisions/%s/verify", ue(nodeName), ue(id), ue(revisionId)
+        );
         var returnTypeRef = new TypeReference<AsyncOperationCreated>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
     }
@@ -2418,7 +2433,7 @@ public class MoeraNode extends NodeApiClient {
     public Result createRemotePostingReaction(
         String nodeName, String postingId, ReactionAttributes reaction
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/reactions".formatted(ue(nodeName), ue(postingId));
+        var location = String.format("/nodes/%s/postings/%s/reactions", ue(nodeName), ue(postingId));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", reaction, returnTypeRef);
     }
@@ -2431,7 +2446,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteRemotePostingReaction(String nodeName, String postingId) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/reactions".formatted(ue(nodeName), ue(postingId));
+        var location = String.format("/nodes/%s/postings/%s/reactions", ue(nodeName), ue(postingId));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -2447,8 +2462,8 @@ public class MoeraNode extends NodeApiClient {
     public AsyncOperationCreated verifyRemotePostingReaction(
         String nodeName, String postingId, String ownerName
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/postings/%s/reactions/%s/verify".formatted(
-            ue(nodeName), ue(postingId), ue(ownerName)
+        var location = String.format(
+            "/nodes/%s/postings/%s/reactions/%s/verify", ue(nodeName), ue(postingId), ue(ownerName)
         );
         var returnTypeRef = new TypeReference<AsyncOperationCreated>() {};
         return call(location, null, "POST", Collections.emptyMap(), returnTypeRef);
@@ -2464,7 +2479,7 @@ public class MoeraNode extends NodeApiClient {
     public Result createRemoteSheriffOrder(
         String nodeName, SheriffOrderAttributes sheriffOrder
     ) throws MoeraNodeException {
-        var location = "/nodes/%s/sheriff/orders".formatted(ue(nodeName));
+        var location = String.format("/nodes/%s/sheriff/orders", ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "POST", sheriffOrder, returnTypeRef);
     }
@@ -2477,7 +2492,7 @@ public class MoeraNode extends NodeApiClient {
      * @return SheriffOrderInfo
      */
     public SheriffOrderInfo getRemoteSheriffOrder(String nodeName, String id) throws MoeraNodeException {
-        var location = "/nodes/%s/sheriff/orders/%s".formatted(ue(nodeName), ue(id));
+        var location = String.format("/nodes/%s/sheriff/orders/%s", ue(nodeName), ue(id));
         var returnTypeRef = new TypeReference<SheriffOrderInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -2660,7 +2675,7 @@ public class MoeraNode extends NodeApiClient {
      * @return SheriffComplaintGroupInfo
      */
     public SheriffComplaintGroupInfo getSheriffComplaintGroup(String id) throws MoeraNodeException {
-        var location = "/sheriff/complaints/groups/%s".formatted(ue(id));
+        var location = String.format("/sheriff/complaints/groups/%s", ue(id));
         var returnTypeRef = new TypeReference<SheriffComplaintGroupInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -2672,7 +2687,7 @@ public class MoeraNode extends NodeApiClient {
      * @return SheriffComplaintInfo[]
      */
     public SheriffComplaintInfo[] getSheriffComplaintsByGroup(String id) throws MoeraNodeException {
-        var location = "/sheriff/complaints/groups/%s/complaints".formatted(ue(id));
+        var location = String.format("/sheriff/complaints/groups/%s/complaints", ue(id));
         var returnTypeRef = new TypeReference<SheriffComplaintInfo[]>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -2687,7 +2702,7 @@ public class MoeraNode extends NodeApiClient {
     public SheriffComplaintGroupInfo updateSheriffComplaintGroup(
         String id, SheriffComplaintDecisionText decision
     ) throws MoeraNodeException {
-        var location = "/sheriff/complaints/groups/%s".formatted(ue(id));
+        var location = String.format("/sheriff/complaints/groups/%s", ue(id));
         var returnTypeRef = new TypeReference<SheriffComplaintGroupInfo>() {};
         return call(location, null, "PUT", decision, returnTypeRef);
     }
@@ -2773,7 +2788,7 @@ public class MoeraNode extends NodeApiClient {
      * @return StoryInfo
      */
     public StoryInfo getStory(String id) throws MoeraNodeException {
-        var location = "/stories/%s".formatted(ue(id));
+        var location = String.format("/stories/%s", ue(id));
         var returnTypeRef = new TypeReference<StoryInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -2786,7 +2801,7 @@ public class MoeraNode extends NodeApiClient {
      * @return StoryInfo
      */
     public StoryInfo updateStory(String id, StoryAttributes story) throws MoeraNodeException {
-        var location = "/stories/%s".formatted(ue(id));
+        var location = String.format("/stories/%s", ue(id));
         var returnTypeRef = new TypeReference<StoryInfo>() {};
         return call(location, null, "PUT", story, returnTypeRef);
     }
@@ -2801,7 +2816,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteStory(String id) throws MoeraNodeException {
-        var location = "/stories/%s".formatted(ue(id));
+        var location = String.format("/stories/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -2848,7 +2863,7 @@ public class MoeraNode extends NodeApiClient {
      * @return SubscriberInfo
      */
     public SubscriberInfo getSubscriber(String id) throws MoeraNodeException {
-        var location = "/people/subscribers/%s".formatted(ue(id));
+        var location = String.format("/people/subscribers/%s", ue(id));
         var returnTypeRef = new TypeReference<SubscriberInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -2861,7 +2876,7 @@ public class MoeraNode extends NodeApiClient {
      * @return SubscriberInfo
      */
     public SubscriberInfo updateSubscriber(String id, SubscriberOverride subscriber) throws MoeraNodeException {
-        var location = "/people/subscribers/%s".formatted(ue(id));
+        var location = String.format("/people/subscribers/%s", ue(id));
         var returnTypeRef = new TypeReference<SubscriberInfo>() {};
         return call(location, null, "PUT", subscriber, returnTypeRef);
     }
@@ -2873,7 +2888,7 @@ public class MoeraNode extends NodeApiClient {
      * @return ContactInfo
      */
     public ContactInfo deleteSubscriber(String id) throws MoeraNodeException {
-        var location = "/people/subscribers/%s".formatted(ue(id));
+        var location = String.format("/people/subscribers/%s", ue(id));
         var returnTypeRef = new TypeReference<ContactInfo>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -2917,7 +2932,7 @@ public class MoeraNode extends NodeApiClient {
     public SubscriptionInfo updateSubscription(
         String id, SubscriptionOverride subscription
     ) throws MoeraNodeException {
-        var location = "/people/subscriptions/%s".formatted(ue(id));
+        var location = String.format("/people/subscriptions/%s", ue(id));
         var returnTypeRef = new TypeReference<SubscriptionInfo>() {};
         return call(location, null, "PUT", subscription, returnTypeRef);
     }
@@ -2929,7 +2944,7 @@ public class MoeraNode extends NodeApiClient {
      * @return ContactInfo
      */
     public ContactInfo deleteSubscription(String id) throws MoeraNodeException {
-        var location = "/people/subscriptions/%s".formatted(ue(id));
+        var location = String.format("/people/subscriptions/%s", ue(id));
         var returnTypeRef = new TypeReference<ContactInfo>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -2976,7 +2991,7 @@ public class MoeraNode extends NodeApiClient {
      * @return TokenInfo
      */
     public TokenInfo getTokenInfo(String id) throws MoeraNodeException {
-        var location = "/tokens/%s".formatted(ue(id));
+        var location = String.format("/tokens/%s", ue(id));
         var returnTypeRef = new TypeReference<TokenInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -2990,7 +3005,7 @@ public class MoeraNode extends NodeApiClient {
      * @return TokenInfo
      */
     public TokenInfo updateToken(String id, TokenUpdate update) throws MoeraNodeException {
-        var location = "/tokens/%s".formatted(ue(id));
+        var location = String.format("/tokens/%s", ue(id));
         var returnTypeRef = new TypeReference<TokenInfo>() {};
         return call(location, null, "PUT", update, returnTypeRef);
     }
@@ -3002,7 +3017,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteToken(String id) throws MoeraNodeException {
-        var location = "/tokens/%s".formatted(ue(id));
+        var location = String.format("/tokens/%s", ue(id));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -3014,7 +3029,7 @@ public class MoeraNode extends NodeApiClient {
      * @return UserListInfo
      */
     public UserListInfo getUserListGeneral(String name) throws MoeraNodeException {
-        var location = "/user-lists/%s".formatted(ue(name));
+        var location = String.format("/user-lists/%s", ue(name));
         var returnTypeRef = new TypeReference<UserListInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -3034,7 +3049,7 @@ public class MoeraNode extends NodeApiClient {
     public UserListSliceInfo getUserListSlice(
         String name, Long after, Long before, Integer limit
     ) throws MoeraNodeException {
-        var location = "/user-lists/%s/items".formatted(ue(name));
+        var location = String.format("/user-lists/%s/items", ue(name));
         var params = new QueryParam[] {
             QueryParam.of("after", after),
             QueryParam.of("before", before),
@@ -3052,7 +3067,7 @@ public class MoeraNode extends NodeApiClient {
      * @return UserListItemInfo
      */
     public UserListItemInfo getUserListItem(String name, String nodeName) throws MoeraNodeException {
-        var location = "/user-lists/%s/items/%s".formatted(ue(name), ue(nodeName));
+        var location = String.format("/user-lists/%s/items/%s", ue(name), ue(nodeName));
         var returnTypeRef = new TypeReference<UserListItemInfo>() {};
         return call(location, null, "GET", null, returnTypeRef);
     }
@@ -3065,7 +3080,7 @@ public class MoeraNode extends NodeApiClient {
      * @return UserListItemInfo
      */
     public UserListItemInfo createUserListItem(String name, UserListItemAttributes item) throws MoeraNodeException {
-        var location = "/user-lists/%s/items".formatted(ue(name));
+        var location = String.format("/user-lists/%s/items", ue(name));
         var returnTypeRef = new TypeReference<UserListItemInfo>() {};
         return call(location, null, "POST", item, returnTypeRef);
     }
@@ -3078,7 +3093,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteUserListItem(String name, String nodeName) throws MoeraNodeException {
-        var location = "/user-lists/%s/items/%s".formatted(ue(name), ue(nodeName));
+        var location = String.format("/user-lists/%s/items/%s", ue(name), ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }
@@ -3122,7 +3137,7 @@ public class MoeraNode extends NodeApiClient {
      * @return Result
      */
     public Result deleteVisitedNode(String nodeName) throws MoeraNodeException {
-        var location = "/people/visited/%s".formatted(ue(nodeName));
+        var location = String.format("/people/visited/%s", ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
         return call(location, null, "DELETE", null, returnTypeRef);
     }

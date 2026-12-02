@@ -3,6 +3,7 @@ package org.moera.lib.node.carte;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.moera.lib.node.MoeraNode;
 import org.moera.lib.node.exception.MoeraNodeException;
@@ -69,7 +70,7 @@ public class MoeraCarteSource implements CarteSource {
         boolean renewed = false;
         while (true) {
             long now = Instant.now().toEpochMilli();
-            cartes = cartes.stream().filter(c -> c.getDeadline() > now).toList();
+            cartes = cartes.stream().filter(c -> c.getDeadline() > now).collect(Collectors.toList());
             if (cartes.isEmpty()) {
                 if (renewed) {
                     throw new MoeraCartesException("Could not obtain a valid carte from the node");

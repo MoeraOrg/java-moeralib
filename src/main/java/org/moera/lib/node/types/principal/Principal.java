@@ -4,9 +4,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.annotation.JsonSerialize;
-import tools.jackson.databind.util.StdConverter;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.util.StdConverter;
 
 /**
  * Represents a principal entity in Moera that encapsulates various predefined types and
@@ -16,8 +16,6 @@ import tools.jackson.databind.util.StdConverter;
  * such as "admin", "private", etc.
  * Additionally, parametrized principals can be created based on nodes or friend groups.
  */
-@JsonSerialize(converter = Principal.ToStringConverter.class)
-@JsonDeserialize(converter = Principal.FromStringConverter.class)
 public class Principal implements Cloneable, PrincipalFilter {
 
     /*
@@ -137,6 +135,7 @@ public class Principal implements Cloneable, PrincipalFilter {
      * @param value the value representing the principal; must not be {@code null}
      * @throws IllegalArgumentException if the provided value is {@code null}
      */
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public Principal(String value) {
         if (value == null) {
             throw new IllegalArgumentException("Principal cannot be null");
@@ -179,7 +178,7 @@ public class Principal implements Cloneable, PrincipalFilter {
         StringBuilder result = new StringBuilder();
         for (String name : names) {
             if (name != null) {
-                if (!result.isEmpty()) {
+                if (result.length() != 0) {
                     result.append(delimiter);
                 }
                 result.append(name);
@@ -193,6 +192,7 @@ public class Principal implements Cloneable, PrincipalFilter {
      *
      * @return the principal in the string form
      */
+    @JsonValue
     public String getValue() {
         return value;
     }

@@ -3,24 +3,25 @@ package org.moera.lib.node.types.body;
 import java.util.Collections;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.util.StdConverter;
+import org.moera.lib.util.JsonUtil;
 import org.moera.lib.util.Util;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.annotation.JsonSerialize;
-import tools.jackson.databind.util.StdConverter;
 
 /**
  * Represents the body of a posting or comment in its decoded and encoded forms.
  */
-@JsonSerialize(converter = Body.ToStringConverter.class)
-@JsonDeserialize(converter = Body.FromStringConverter.class)
 public class Body implements Cloneable {
 
     /**
      * A constant representing an empty JSON object as a string.
      */
     public static final String EMPTY = "{}";
+
+    private static final ObjectMapper OBJECT_MAPPER = JsonUtil.createMapper();
 
     private String encoded;
     private BodyDecoded decoded = new BodyDecoded();
@@ -38,6 +39,7 @@ public class Body implements Cloneable {
      *
      * @param encoded the encoded string representing the body content
      */
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public Body(String encoded) {
         setEncoded(encoded);
     }
@@ -46,20 +48,18 @@ public class Body implements Cloneable {
         if (encoded == null) {
             return;
         }
-        ObjectMapper mapper = new ObjectMapper();
         try {
-            decoded = mapper.readValue(encoded, BodyDecoded.class);
-        } catch (JacksonException e) {
+            decoded = OBJECT_MAPPER.readValue(encoded, BodyDecoded.class);
+        } catch (JsonProcessingException e) {
             throw new BodyMappingException(e);
         }
         getLinkPreviews().forEach(lp -> lp.setParent(this));
     }
 
     private void encode() {
-        ObjectMapper mapper = new ObjectMapper();
         try {
-            encoded = mapper.writeValueAsString(decoded);
-        } catch (JacksonException e) {
+            encoded = OBJECT_MAPPER.writeValueAsString(decoded);
+        } catch (JsonProcessingException e) {
             throw new BodyMappingException(e);
         }
     }
@@ -71,6 +71,7 @@ public class Body implements Cloneable {
      *
      * @return the encoded string representation of the body
      */
+    @JsonValue
     public String getEncoded() {
         if (encoded == null) {
             encode();
@@ -170,13 +171,13 @@ public class Body implements Cloneable {
         }
         for (LinkPreview linkPreview : getLinkPreviews()) {
             if (!Util.isEmpty(linkPreview.getTitle())) {
-                if (!buf.isEmpty()) {
+                if (buf.length() != 0) {
                     buf.append(' ');
                 }
                 buf.append(linkPreview.getTitle());
             }
             if (!Util.isEmpty(linkPreview.getDescription())) {
-                if (!buf.isEmpty()) {
+                if (buf.length() != 0) {
                     buf.append(' ');
                 }
                 buf.append(linkPreview.getDescription());

@@ -2,14 +2,15 @@ package org.moera.lib.node.types;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.moera.lib.node.types.principal.Principal;
-import tools.jackson.databind.ObjectMapper;
 
 class PostingRepublishAttributesTest {
 
     @Test
-    void serializesPostingViewOverride() {
+    void serializesPostingViewOverride() throws JsonProcessingException {
         PostingRepublishAttributes attributes = new PostingRepublishAttributes();
         attributes.setPostingView(Principal.PRIVATE);
 

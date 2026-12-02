@@ -54,7 +54,7 @@ public final class PercentEncoding {
                     bytes.write(hexValue(value.charAt(position + 1)) * 16 + hexValue(value.charAt(position + 2)));
                     position += 3;
                 }
-                result.append(bytes.toString(StandardCharsets.UTF_8));
+                result.append(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
             } else {
                 result.append(value.charAt(position++));
             }

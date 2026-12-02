@@ -724,11 +724,11 @@ PREAMBLE_MOERA_NODE = '''package org.moera.lib.node;
 import java.nio.file.Path;
 import java.util.Collections;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import org.moera.lib.http.HttpTransport;
 import org.moera.lib.http.QueryParam;
 import org.moera.lib.node.exception.MoeraNodeException;
 import org.moera.lib.node.types.*;
-import tools.jackson.core.type.TypeReference;
 
 /**
  * {@code MoeraNode} is a client for interfacing with Moera nodes using the Moera Node API.
@@ -842,11 +842,9 @@ def generate_calls(api: Any, afile: TextIO) -> None:
                               .format(param=name, url=request['url']))
                         exit(1)
                     path_vars.append(f'ue({name})')
-                    location = location.replace(f'{{{name}}}', '%%')
+                    location = location.replace(f'{{{name}}}', '%s')
                     del url_params[name]
             location = f'"{location}"'
-            if len(path_vars) > 0:
-                location += '.formatted(%s)'
 
             subs = []
             for name, java_name in url_params.items():
@@ -892,7 +890,7 @@ def generate_calls(api: Any, afile: TextIO) -> None:
                 afile.write(f'{ind(2)}var {flag_name} = commaSeparatedFlags({items});\n')
             if len(path_vars) > 0:
                 afile.write(
-                    params_wrap(f'{ind(2)}var location = {location};\n', ', '.join(path_vars), 3).replace('%', '%s')
+                    params_wrap(f'{ind(2)}var location = String.format(%s);\n', ', '.join([location, *path_vars]), 3)
                 )
             else:
                 afile.write(f'{ind(2)}var location = {location};\n')

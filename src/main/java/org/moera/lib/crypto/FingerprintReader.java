@@ -130,7 +130,7 @@ public class FingerprintReader implements AutoCloseable {
         } else if (schema instanceof FieldWithSchema[]) {
             throw new FingerprintException("nested fingerprint schemas are not supported");
         } else {
-            throw new FingerprintException("unknown field type in the schema: %s".formatted(schema));
+            throw new FingerprintException(String.format("unknown field type in the schema: %s", schema));
         }
     }
 
@@ -142,7 +142,7 @@ public class FingerprintReader implements AutoCloseable {
 
         FieldWithSchema[] schema = schemaProvider.apply(version.intValue());
         if (schema == null) {
-            throw new FingerprintException("no schema for version %d".formatted(version));
+            throw new FingerprintException(String.format("no schema for version %d", version));
         }
 
         Fingerprint fingerprint = new Fingerprint(version.intValue());

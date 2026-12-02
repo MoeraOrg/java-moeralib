@@ -155,7 +155,7 @@ public class NodeName {
      * @return a formatted string combining the name and generation, or {@code null} if the input name is {@code null}
      */
     public static String toString(String name, int generation) {
-        return name != null ? "%s_%d".formatted(name, generation) : null;
+        return name != null ? String.format("%s_%d", name, generation) : null;
     }
 
 }

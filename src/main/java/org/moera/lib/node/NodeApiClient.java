@@ -2,14 +2,15 @@ package org.moera.lib.node;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.moera.lib.http.Header;
 import org.moera.lib.http.HttpTransport;
 import org.moera.lib.http.QueryParam;
@@ -23,10 +24,8 @@ import org.moera.lib.node.exception.MoeraNodeApiValidationException;
 import org.moera.lib.node.exception.MoeraNodeCallException;
 import org.moera.lib.node.exception.MoeraNodeConnectionException;
 import org.moera.lib.node.exception.MoeraNodeException;
+import org.moera.lib.util.JsonUtil;
 import org.moera.lib.util.Util;
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * This class implements basic REST API operations that allow applications to call Moera Node API.
@@ -34,6 +33,8 @@ import tools.jackson.databind.ObjectMapper;
  * This class is not thread-safe.
  */
 public class NodeApiClient {
+
+    private static final ObjectMapper OBJECT_MAPPER = JsonUtil.createMapper();
 
     /**
      * The interface provides a single method to process a {@link Response},
@@ -67,7 +68,6 @@ public class NodeApiClient {
     private NodeAuth authMethod = NodeAuth.NONE;
     private String userAgent;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpTransport transport;
 
     /**
@@ -225,13 +225,7 @@ public class NodeApiClient {
         String location, QueryParam[] params, String method, Object body, TypeReference<T> resultClass
     ) throws MoeraNodeException {
         AtomicReference<T> result = new AtomicReference<>();
-        call(location, params, method, body, responseBody -> {
-            try {
-                result.set(objectMapper.readValue(responseBody.body(), resultClass));
-            } catch (IOException e) {
-                throw new MoeraNodeException("Server returned incorrect response", e);
-            }
-        });
+        call(location, params, method, body, response -> result.set(readResponse(response, resultClass)));
 
         return result.get();
     }
@@ -250,12 +244,13 @@ public class NodeApiClient {
     public void call(
         String location, QueryParam[] params, String method, Object body, ResponseConsumer responseConsumer
     ) throws MoeraNodeException {
+        String requestBody;
         try {
-            var requestBody = body != null ? objectMapper.writeValueAsString(body) : null;
-            call(location, params, method, requestBody, null, "application/json", responseConsumer);
-        } catch (JacksonException e) {
+            requestBody = body != null ? OBJECT_MAPPER.writeValueAsString(body) : null;
+        } catch (JsonProcessingException e) {
             throw new MoeraNodeCallException("Cannot encode the request body", e);
         }
+        call(location, params, method, requestBody, null, "application/json", responseConsumer);
     }
 
     /**
@@ -279,15 +274,20 @@ public class NodeApiClient {
         var requestFile = body != null ? body.toFile() : null;
 
         AtomicReference<T> result = new AtomicReference<>();
-        call(location, params, method, null, requestFile, contentType, responseBody -> {
-            try {
-                result.set(objectMapper.readValue(responseBody.body(), resultClass));
-            } catch (IOException e) {
-                throw new MoeraNodeException("Server returned incorrect response", e);
-            }
-        });
+        call(location, params, method, null, requestFile, contentType, response ->
+                result.set(readResponse(response, resultClass)));
 
         return result.get();
+    }
+
+    private static <T> T readResponse(Response response, TypeReference<T> resultClass) throws MoeraNodeException {
+        try {
+            return OBJECT_MAPPER.readValue(response.body(), resultClass);
+        } catch (JsonProcessingException e) {
+            throw new MoeraNodeCallException("Server returned incorrect response", e);
+        } catch (IOException e) {
+            throw new MoeraNodeException("Server returned incorrect response", e);
+        }
     }
 
     /**
@@ -407,7 +407,7 @@ public class NodeApiClient {
         if (value == null) {
             throw new MoeraNodeException("null value is not allowed for path substitution");
         }
-        return URLEncoder.encode(value.toString(), StandardCharsets.UTF_8);
+        return Util.formEncode(value.toString());
     }
 
     protected String commaSeparatedFlags(QueryParam... flags) {

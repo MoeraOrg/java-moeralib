@@ -4,7 +4,6 @@ import java.net.InetAddress;
 import java.security.PrivateKey;
 import java.security.SecureRandom;
 import java.security.interfaces.ECPrivateKey;
-import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -62,8 +61,8 @@ public class Carte {
         byte[] fingerprint = Fingerprints.carte(
             NodeName.expand(ownerName),
             addresses,
-            Timestamp.from(beginning),
-            Timestamp.from(getDeadline(beginning)),
+            Util.toTimestampFromInstant(beginning),
+            Util.toTimestampFromInstant(getDeadline(beginning)),
             NodeName.expand(nodeName),
             clientScope,
             adminScope,

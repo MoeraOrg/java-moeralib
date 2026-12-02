@@ -1,9 +1,10 @@
 package org.moera.lib.node.exception;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.moera.lib.node.types.Result;
+import org.moera.lib.util.JsonUtil;
 import org.moera.lib.util.LogUtil;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Represents an exception thrown when an error occurs while interacting with the Moera Node API.
@@ -14,6 +15,8 @@ import tools.jackson.databind.ObjectMapper;
  * code details.
  */
 public class MoeraNodeApiException extends MoeraNodeException {
+
+    private static final ObjectMapper OBJECT_MAPPER = JsonUtil.createMapper();
 
     protected int status;
     protected String errorCode;
@@ -37,7 +40,7 @@ public class MoeraNodeApiException extends MoeraNodeException {
     public MoeraNodeApiException(int status, String errorCode, String errorMessage) {
         super(
             getErrorTypeMessage(status)
-            + ": (%s %s)".formatted(LogUtil.format(errorCode), LogUtil.format(errorMessage))
+            + String.format(": (%s %s)", LogUtil.format(errorCode), LogUtil.format(errorMessage))
         );
         this.status = status;
         this.errorCode = errorCode;
@@ -71,7 +74,7 @@ public class MoeraNodeApiException extends MoeraNodeException {
             case 400 -> "Validation failed";
             case 404 -> "Object not found";
             case 409 -> "Operation failed";
-            default -> "Error status returned: %d".formatted(status);
+            default -> String.format("Error status returned: %d", status);
         };
     }
 
@@ -88,8 +91,8 @@ public class MoeraNodeApiException extends MoeraNodeException {
         }
 
         try {
-            return new ObjectMapper().readValue(body, Result.class);
-        } catch (JacksonException e) {
+            return OBJECT_MAPPER.readValue(body, Result.class);
+        } catch (JsonProcessingException e) {
             return null;
         }
     }

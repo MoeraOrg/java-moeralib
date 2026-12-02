@@ -2,13 +2,14 @@ package org.moera.lib.node.types.body;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.ObjectMapper;
 
 class LinkPreviewTest {
 
     @Test
-    void retainsPostingOwnerWhenBodyIsReencoded() {
+    void retainsPostingOwnerWhenBodyIsReencoded() throws JsonProcessingException {
         String encoded = """
                 {"text":"Before","linkPreviews":[{
                     "url":"https://moera.page/@alice/~/post/post-1",

@@ -20,7 +20,7 @@ public class LogUtil {
      * @return the formatted string, or {@code "null"} if the input is {@code null}
      */
     public static String format(String value) {
-        return value != null ? "'%s'".formatted(escape(value)) : "null";
+        return value != null ? String.format("'%s'", escape(value)) : "null";
     }
 
     /**
@@ -100,7 +100,7 @@ public class LogUtil {
      * @return the formatted string, or {@code "null"} if the input is {@code null}
      */
     public static String format(UUID value) {
-        return value != null ? "'%s'".formatted(value) : "null";
+        return value != null ? String.format("'%s'", value) : "null";
     }
 
     /**

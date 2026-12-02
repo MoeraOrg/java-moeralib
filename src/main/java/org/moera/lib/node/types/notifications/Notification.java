@@ -241,7 +241,7 @@ public abstract class Notification implements Cloneable {
         String params = parameters.stream()
             .map(p -> p.name() + " = " + p.value())
             .collect(Collectors.joining(", "));
-        return "%s (%s)".formatted(getType(), params);
+        return String.format("%s (%s)", getType(), params);
     }
 
     /**

@@ -17,8 +17,10 @@ import java.security.SignatureException;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.ECPublicKey;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import io.github.novacrypto.bip39.JavaxPbkdf2WithHmacSha512;
 import io.github.novacrypto.bip39.MnemonicGenerator;
@@ -199,7 +201,7 @@ public class CryptoUtil {
      */
     public static ECPublicKey rawToPublicKey(byte[] rawKey) {
         if (rawKey == null || rawKey.length != PUBLIC_KEY_LENGTH) {
-            throw new CryptoException("public key must contain exactly %d bytes".formatted(PUBLIC_KEY_LENGTH));
+            throw new CryptoException(String.format("public key must contain exactly %d bytes", PUBLIC_KEY_LENGTH));
         }
 
         try {
@@ -237,7 +239,7 @@ public class CryptoUtil {
      */
     public static ECPrivateKey rawToPrivateKey(byte[] rawKey) {
         if (rawKey == null || rawKey.length != PRIVATE_KEY_LENGTH) {
-            throw new CryptoException("private key must contain exactly %d bytes".formatted(PRIVATE_KEY_LENGTH));
+            throw new CryptoException(String.format("private key must contain exactly %d bytes", PRIVATE_KEY_LENGTH));
         }
 
         try {
@@ -272,7 +274,7 @@ public class CryptoUtil {
             || !expected.getOrder().equals(actual.getOrder())
             || expected.getCofactor() != actual.getCofactor()
         ) {
-            throw new CryptoException("private key must use %s parameters".formatted(EC_CURVE));
+            throw new CryptoException(String.format("private key must use %s parameters", EC_CURVE));
         }
 
         try {
@@ -413,7 +415,9 @@ public class CryptoUtil {
      *         if the input is {@code null}.
      */
     public static List<byte[]> digest(Collection<byte[]> fingerprint) {
-        return fingerprint != null ? fingerprint.stream().map(CryptoUtil::digest).toList() : null;
+        return fingerprint != null
+            ? Collections.unmodifiableList(fingerprint.stream().map(CryptoUtil::digest).collect(Collectors.toList()))
+            : null;
     }
 
     /**

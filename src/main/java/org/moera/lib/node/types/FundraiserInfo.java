@@ -9,14 +9,16 @@ import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.moera.lib.util.JsonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 
 public class FundraiserInfo extends Structure {
 
     private static final Logger log = LoggerFactory.getLogger(FundraiserInfo.class);
+    private static final ObjectMapper OBJECT_MAPPER = JsonUtil.createMapper();
 
     private final Map<String, String> fields = new HashMap<>();
 
@@ -36,8 +38,8 @@ public class FundraiserInfo extends Structure {
             return "";
         } else {
             try {
-                return new ObjectMapper().writeValueAsString(fundraisers);
-            } catch (JacksonException e) {
+                return OBJECT_MAPPER.writeValueAsString(fundraisers);
+            } catch (JsonProcessingException e) {
                 log.error("Error serializing FundraiserInfo[]", e);
                 return null;
             }
@@ -56,7 +58,7 @@ public class FundraiserInfo extends Structure {
         if (value == null || value.isEmpty()) {
             return null;
         }
-        return Arrays.asList(new ObjectMapper().readValue(value, FundraiserInfo[].class));
+        return Arrays.asList(OBJECT_MAPPER.readValue(value, FundraiserInfo[].class));
     }
 
     /**
@@ -92,8 +94,8 @@ public class FundraiserInfo extends Structure {
     @Override
     public String toString() {
         try {
-            return new ObjectMapper().writeValueAsString(this);
-        } catch (JacksonException e) {
+            return OBJECT_MAPPER.writeValueAsString(this);
+        } catch (JsonProcessingException e) {
             return null;
         }
     }

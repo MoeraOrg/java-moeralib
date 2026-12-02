@@ -82,7 +82,7 @@ public class UniversalLocation {
             buf.append('/').append(dirs[i]);
         }
 
-        this.path = buf.isEmpty() ? "/" : buf.toString();
+        this.path = buf.length() == 0 ? "/" : buf.toString();
 
         this.query = uuri.getQuery();
         this.fragment = uuri.getFragment();
