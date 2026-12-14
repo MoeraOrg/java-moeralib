@@ -14,6 +14,7 @@ public class RecommendedPostingInfo extends Structure implements Cloneable {
     private String ownerSourceUri;
     private AvatarImage ownerAvatar;
     private String heading;
+    private String language;
     private int totalPositiveReactions;
     private int lastDayPositiveReactions;
     private int totalComments;
@@ -146,6 +147,24 @@ public class RecommendedPostingInfo extends Structure implements Cloneable {
      */
     public void setHeading(String heading) {
         this.heading = heading;
+    }
+
+    /**
+     * Retrieves ISO 639-1 language code of the posting, if known.
+     *
+     * @return the value
+     */
+    public String getLanguage() {
+        return language;
+    }
+
+    /**
+     * Sets ISO 639-1 language code of the posting, if known.
+     *
+     * @param language the value to be set
+     */
+    public void setLanguage(String language) {
+        this.language = language;
     }
 
     /**

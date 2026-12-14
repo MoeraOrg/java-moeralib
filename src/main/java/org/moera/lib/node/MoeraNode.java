@@ -2035,16 +2035,19 @@ public class MoeraNode extends NodeApiClient {
      * tracked separately
      * @param sheriff filter out entries prohibited by the given sheriff
      * @param limit maximum number of recommendations returned
+     * @param languages comma-separated list of ISO 639-1 language codes, for example <code>ru,en</code>. If the list
+     * is non-empty, return only postings in these languages and postings whose language is unknown.
      * @return RecommendedPostingInfo[]
      */
     public RecommendedPostingInfo[] getRecommendedPostings(
-        String feed, String sheriff, Integer limit
+        String feed, String sheriff, Integer limit, String languages
     ) throws MoeraNodeException {
         var location = "/recommendations/postings";
         var params = new QueryParam[] {
             QueryParam.of("feed", feed),
             QueryParam.of("sheriff", sheriff),
-            QueryParam.of("limit", limit)
+            QueryParam.of("limit", limit),
+            QueryParam.of("languages", languages)
         };
         var returnTypeRef = new TypeReference<RecommendedPostingInfo[]>() {};
         return call(location, params, "GET", null, returnTypeRef);
@@ -2057,15 +2060,18 @@ public class MoeraNode extends NodeApiClient {
      *
      * @param sheriff filter out entries prohibited by the given sheriff
      * @param limit maximum number of recommendations returned
+     * @param languages comma-separated list of ISO 639-1 language codes, for example <code>ru,en</code>. If the list
+     * is non-empty, return only postings in these languages and postings whose language is unknown.
      * @return RecommendedPostingInfo[]
      */
     public RecommendedPostingInfo[] getRecommendedPostingsForReading(
-        String sheriff, Integer limit
+        String sheriff, Integer limit, String languages
     ) throws MoeraNodeException {
         var location = "/recommendations/postings/reading";
         var params = new QueryParam[] {
             QueryParam.of("sheriff", sheriff),
-            QueryParam.of("limit", limit)
+            QueryParam.of("limit", limit),
+            QueryParam.of("languages", languages)
         };
         var returnTypeRef = new TypeReference<RecommendedPostingInfo[]>() {};
         return call(location, params, "GET", null, returnTypeRef);
@@ -2078,15 +2084,18 @@ public class MoeraNode extends NodeApiClient {
      *
      * @param sheriff filter out entries prohibited by the given sheriff
      * @param limit maximum number of recommendations returned
+     * @param languages comma-separated list of ISO 639-1 language codes, for example <code>ru,en</code>. If the list
+     * is non-empty, return only postings in these languages and postings whose language is unknown.
      * @return RecommendedPostingInfo[]
      */
     public RecommendedPostingInfo[] getRecommendedPostingsForCommenting(
-        String sheriff, Integer limit
+        String sheriff, Integer limit, String languages
     ) throws MoeraNodeException {
         var location = "/recommendations/postings/commenting";
         var params = new QueryParam[] {
             QueryParam.of("sheriff", sheriff),
-            QueryParam.of("limit", limit)
+            QueryParam.of("limit", limit),
+            QueryParam.of("languages", languages)
         };
         var returnTypeRef = new TypeReference<RecommendedPostingInfo[]>() {};
         return call(location, params, "GET", null, returnTypeRef);
