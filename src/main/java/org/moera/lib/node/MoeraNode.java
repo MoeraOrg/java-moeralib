@@ -1027,6 +1027,19 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
+     * Populate News and Explore feeds with recommendations in the given languages. Ignore unsupported languages and
+     * use English by default.
+     *
+     * @param population population
+     * @return Result
+     */
+    public Result populateFeeds(FeedPopulation population) throws MoeraNodeException {
+        var location = "/feeds/populate";
+        var returnTypeRef = new TypeReference<Result>() {};
+        return call(location, null, "POST", population, returnTypeRef);
+    }
+
+    /**
      * Get general information about the feed.
      *
      * @param feedName name of the feed
