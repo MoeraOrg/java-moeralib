@@ -2175,6 +2175,18 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
+     * Check whether the client has excluded content from the given node from recommendations.
+     *
+     * @param nodeName name of the remote node
+     * @return NodeStatusInRecommendations
+     */
+    public NodeStatusInRecommendations getNodeStatusInRecommendations(String nodeName) throws MoeraNodeException {
+        var location = String.format("/recommendations/nodes/excluded/%s", ue(nodeName));
+        var returnTypeRef = new TypeReference<NodeStatusInRecommendations>() {};
+        return call(location, null, "GET", null, returnTypeRef);
+    }
+
+    /**
      * Ask the recommendation service to exclude all content from the given node from future recommendations.
      *
      * @param nodeName name of the remote node
