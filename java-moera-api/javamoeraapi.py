@@ -865,6 +865,14 @@ def generate_calls(api: Any, afile: TextIO) -> None:
                     if request['out'].get('array', False):
                         result += '[]'
 
+            key_arg = ''
+            if request.get('idempotency-key'):
+                params.append('String idempotencyKey')
+                param_docs += [
+                    ('idempotencyKey', 'key to reuse on retries, or {@code null} to omit the header', 'String')
+                ]
+                key_arg = ', idempotencyKey'
+
             description = ''
             if 'description' in request:
                 description = doc_wrap(request["description"], 1)
@@ -901,10 +909,13 @@ def generate_calls(api: Any, afile: TextIO) -> None:
                 query_params = 'params'
             if result != 'void':
                 afile.write(f'{ind(2)}var returnTypeRef = new TypeReference<{result}>() {{}};\n')
-            if result != 'void':
-                afile.write(f'{ind(2)}return call(location, {query_params}, "{method}", {body}, returnTypeRef);\n')
+                afile.write(
+                    f'{ind(2)}return call(location, {query_params}, "{method}", {body}, returnTypeRef{key_arg});\n'
+                )
             else:
-                afile.write(f'{ind(2)}call(location, {query_params}, "{method}", {body}, responseConsumer);\n')
+                afile.write(
+                    f'{ind(2)}call(location, {query_params}, "{method}", {body}, responseConsumer{key_arg});\n'
+                )
             afile.write(f'{ind(1)}}}\n')
 
     afile.write(CONCLUSION_MOERA_NODE)

@@ -224,8 +224,33 @@ public class NodeApiClient {
     public <T> T call(
         String location, QueryParam[] params, String method, Object body, TypeReference<T> resultClass
     ) throws MoeraNodeException {
+        return call(location, params, method, body, resultClass, null);
+    }
+
+    /**
+     * Calls the node API and parses the JSON response into the requested type.
+     * For endpoints that support idempotency, reuse the same key when retrying the same operation.
+     *
+     * @param location the endpoint path relative to {@code /api}, starting with {@code /}
+     * @param params the query parameters, or {@code null} if there are none
+     * @param method the HTTP method
+     * @param body the request body to serialize as JSON, or {@code null} to send no body
+     * @param resultClass the type reference used to deserialize the response
+     * @param idempotencyKey the value of the {@code Idempotency-Key} header, or {@code null} to omit the header
+     * @param <T> the type of the response object
+     * @return the parsed response object
+     * @throws MoeraNodeException if the request fails or the response cannot be parsed
+     */
+    public <T> T call(
+        String location,
+        QueryParam[] params,
+        String method,
+        Object body,
+        TypeReference<T> resultClass,
+        String idempotencyKey
+    ) throws MoeraNodeException {
         AtomicReference<T> result = new AtomicReference<>();
-        call(location, params, method, body, response -> result.set(readResponse(response, resultClass)));
+        call(location, params, method, body, response -> result.set(readResponse(response, resultClass)), idempotencyKey);
 
         return result.get();
     }
@@ -244,13 +269,36 @@ public class NodeApiClient {
     public void call(
         String location, QueryParam[] params, String method, Object body, ResponseConsumer responseConsumer
     ) throws MoeraNodeException {
+        call(location, params, method, body, responseConsumer, null);
+    }
+
+    /**
+     * Calls the node API and passes the successful response to the consumer before closing it.
+     * For endpoints that support idempotency, reuse the same key when retrying the same operation.
+     *
+     * @param location the endpoint path relative to {@code /api}, starting with {@code /}
+     * @param params the query parameters, or {@code null} if there are none
+     * @param method the HTTP method
+     * @param body the request body to serialize as JSON, or {@code null} to send no body
+     * @param responseConsumer the consumer that processes the response while it is open
+     * @param idempotencyKey the value of the {@code Idempotency-Key} header, or {@code null} to omit the header
+     * @throws MoeraNodeException if the request fails or the consumer cannot process the response
+     */
+    public void call(
+        String location,
+        QueryParam[] params,
+        String method,
+        Object body,
+        ResponseConsumer responseConsumer,
+        String idempotencyKey
+    ) throws MoeraNodeException {
         String requestBody;
         try {
             requestBody = body != null ? OBJECT_MAPPER.writeValueAsString(body) : null;
         } catch (JsonProcessingException e) {
             throw new MoeraNodeCallException("Cannot encode the request body", e);
         }
-        call(location, params, method, requestBody, null, "application/json", responseConsumer);
+        send(location, params, method, requestBody, null, "application/json", responseConsumer, idempotencyKey);
     }
 
     /**
@@ -313,8 +361,24 @@ public class NodeApiClient {
         String contentType,
         ResponseConsumer responseConsumer
     ) throws MoeraNodeException {
+        send(location, params, method, body, file, contentType, responseConsumer, null);
+    }
+
+    private void send(
+        String location,
+        QueryParam[] params,
+        String method,
+        String body,
+        File file,
+        String contentType,
+        ResponseConsumer responseConsumer,
+        String idempotencyKey
+    ) throws MoeraNodeException {
         var headers = new ArrayList<Header>();
         headers.add(Header.of("Accept", "application/json"));
+        if (idempotencyKey != null) {
+            headers.add(Header.of("Idempotency-Key", idempotencyKey));
+        }
         if (userAgent != null) {
             headers.add(Header.of("User-Agent", userAgent));
         }

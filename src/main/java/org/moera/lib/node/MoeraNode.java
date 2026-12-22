@@ -392,16 +392,21 @@ public class MoeraNode extends NodeApiClient {
     /**
      * Create a comment from the given text and add it to the given posting. The comment owner must authenticate in
      * some way. If the comment is not signed, it will be kept for a limited period of time and then erased. If
-     * authenticated as admin, the node signs the comment.
+     * authenticated as admin, the node signs the comment. With an optional <code>Idempotency-Key</code> header, a
+     * repeat by the same author in this collection returns the current resource (HTTP 200) without applying the new
+     * body.
      *
      * @param postingId ID of the posting
      * @param comment comment
+     * @param idempotencyKey key to reuse on retries, or {@code null} to omit the header
      * @return CommentCreated
      */
-    public CommentCreated createComment(String postingId, CommentText comment) throws MoeraNodeException {
+    public CommentCreated createComment(
+        String postingId, CommentText comment, String idempotencyKey
+    ) throws MoeraNodeException {
         var location = String.format("/postings/%s/comments", ue(postingId));
         var returnTypeRef = new TypeReference<CommentCreated>() {};
-        return call(location, null, "POST", comment, returnTypeRef);
+        return call(location, null, "POST", comment, returnTypeRef, idempotencyKey);
     }
 
     /**
@@ -1651,15 +1656,17 @@ public class MoeraNode extends NodeApiClient {
      * Create a new posting from the text given and publish it in the given feeds (if any). The heading and the preview
      * of the posting are created automatically, if needed. The posting owner must authenticate in some way. If the
      * posting is not signed, it will be kept for a limited period of time and then erased. If authenticated as admin,
-     * the node signs the posting.
+     * the node signs the posting. With an optional <code>Idempotency-Key</code> header, a repeat by the same author in
+     * this collection returns the current resource (HTTP 200) without applying the new body.
      *
      * @param posting posting
+     * @param idempotencyKey key to reuse on retries, or {@code null} to omit the header
      * @return PostingInfo
      */
-    public PostingInfo createPosting(PostingText posting) throws MoeraNodeException {
+    public PostingInfo createPosting(PostingText posting, String idempotencyKey) throws MoeraNodeException {
         var location = "/postings";
         var returnTypeRef = new TypeReference<PostingInfo>() {};
-        return call(location, null, "POST", posting, returnTypeRef);
+        return call(location, null, "POST", posting, returnTypeRef, idempotencyKey);
     }
 
     /**
@@ -2224,19 +2231,22 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
-     * Add a comment to the posting on the remote node and register it in the registry at the local node.
+     * Add a comment to the posting on the remote node and register it in the registry at the local node. An optional
+     * <code>Idempotency-Key</code> header deduplicates pending requests for this destination. The job forwards the
+     * same key to the remote node on every create attempt.
      *
      * @param nodeName name of the remote node
      * @param postingId ID of the posting on the remote node
      * @param comment comment
+     * @param idempotencyKey key to reuse on retries, or {@code null} to omit the header
      * @return Result
      */
     public Result createRemoteComment(
-        String nodeName, String postingId, CommentSourceText comment
+        String nodeName, String postingId, CommentSourceText comment, String idempotencyKey
     ) throws MoeraNodeException {
         var location = String.format("/nodes/%s/postings/%s/comments", ue(nodeName), ue(postingId));
         var returnTypeRef = new TypeReference<Result>() {};
-        return call(location, null, "POST", comment, returnTypeRef);
+        return call(location, null, "POST", comment, returnTypeRef, idempotencyKey);
     }
 
     /**
@@ -2368,16 +2378,21 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
-     * Add a posting to the remote node and register it in the registry at the local node.
+     * Add a posting to the remote node and register it in the registry at the local node. An optional
+     * <code>Idempotency-Key</code> header deduplicates pending requests for this destination. The job forwards the
+     * same key to the remote node on every create attempt.
      *
      * @param nodeName name of the remote node
      * @param posting posting
+     * @param idempotencyKey key to reuse on retries, or {@code null} to omit the header
      * @return Result
      */
-    public Result createRemotePosting(String nodeName, PostingSourceText posting) throws MoeraNodeException {
+    public Result createRemotePosting(
+        String nodeName, PostingSourceText posting, String idempotencyKey
+    ) throws MoeraNodeException {
         var location = String.format("/nodes/%s/postings", ue(nodeName));
         var returnTypeRef = new TypeReference<Result>() {};
-        return call(location, null, "POST", posting, returnTypeRef);
+        return call(location, null, "POST", posting, returnTypeRef, idempotencyKey);
     }
 
     /**
