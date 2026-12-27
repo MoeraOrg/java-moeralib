@@ -2425,6 +2425,20 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
+     * Get the local cached copy of a remote posting without contacting the remote node. The returned posting ID
+     * identifies the local copy.
+     *
+     * @param nodeName name of the remote node
+     * @param id ID of the posting on the remote node
+     * @return PostingInfo
+     */
+    public PostingInfo getCachedRemotePosting(String nodeName, String id) throws MoeraNodeException {
+        var location = String.format("/nodes/%s/postings/%s/cached", ue(nodeName), ue(id));
+        var returnTypeRef = new TypeReference<PostingInfo>() {};
+        return call(location, null, "GET", null, returnTypeRef);
+    }
+
+    /**
      * Download the posting from the remote node and publish it in the specified feeds.
      *
      * @param nodeName name of the remote node
