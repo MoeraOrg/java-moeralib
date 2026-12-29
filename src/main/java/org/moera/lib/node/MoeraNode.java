@@ -2885,6 +2885,36 @@ public class MoeraNode extends NodeApiClient {
     }
 
     /**
+     * Get the reminder preference for a story. For stories outside the <code>read-later</code> feed,
+     * <code>enableReminders</code> is always <code>false</code>.
+     *
+     * @param id ID of the story
+     * @return StoryReadLaterSettings
+     */
+    public StoryReadLaterSettings getStoryReadLaterSettings(String id) throws MoeraNodeException {
+        var location = String.format("/stories/%s/read-later", ue(id));
+        var returnTypeRef = new TypeReference<StoryReadLaterSettings>() {};
+        return call(location, null, "GET", null, returnTypeRef);
+    }
+
+    /**
+     * Update the reminder preference for a story in the <code>read-later</code> feed. For stories in other feeds, the
+     * request succeeds without making changes. Disabling regular reminders does not suppress the final reminder before
+     * automatic removal.
+     *
+     * @param id ID of the story
+     * @param settings settings
+     * @return Result
+     */
+    public Result updateStoryReadLaterSettings(
+        String id, StoryReadLaterSettings settings
+    ) throws MoeraNodeException {
+        var location = String.format("/stories/%s/read-later", ue(id));
+        var returnTypeRef = new TypeReference<Result>() {};
+        return call(location, null, "PUT", settings, returnTypeRef);
+    }
+
+    /**
      * Get the list of all subscribers, optionally filtered by some criteria.
      *
      * @param nodeName filter by subscribed node name
