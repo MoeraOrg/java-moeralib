@@ -12,6 +12,7 @@ public class FeedReference extends Structure implements Cloneable {
     private Boolean pinned;
     private long moment;
     private String storyId;
+    private Boolean enableReminders;
     private StoryOperations operations;
 
     /**
@@ -106,6 +107,27 @@ public class FeedReference extends Structure implements Cloneable {
      */
     public void setStoryId(String storyId) {
         this.storyId = storyId;
+    }
+
+    /**
+     * Retrieves whether regular reminders are enabled for this story. Present only for stories in
+     * <code>read-later</code>
+     * .
+     *
+     * @return the value
+     */
+    public Boolean getEnableReminders() {
+        return enableReminders;
+    }
+
+    /**
+     * Sets whether regular reminders are enabled for this story. Present only for stories in <code>read-later</code>
+     * .
+     *
+     * @param enableReminders the value to be set
+     */
+    public void setEnableReminders(Boolean enableReminders) {
+        this.enableReminders = enableReminders;
     }
 
     /**

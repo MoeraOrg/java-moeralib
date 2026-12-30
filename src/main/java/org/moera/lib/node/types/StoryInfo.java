@@ -19,6 +19,7 @@ public class StoryInfo extends Structure implements Cloneable {
     private Boolean viewed;
     private Boolean read;
     private Boolean satisfied;
+    private Boolean enableReminders;
     private ReadLaterInfo readLater;
     private String summaryNodeName;
     private String summaryFullName;
@@ -227,6 +228,27 @@ public class StoryInfo extends Structure implements Cloneable {
      */
     public void setSatisfied(Boolean satisfied) {
         this.satisfied = satisfied;
+    }
+
+    /**
+     * Retrieves whether regular reminders are enabled for this story. Present only for stories in
+     * <code>read-later</code>
+     * .
+     *
+     * @return the value
+     */
+    public Boolean getEnableReminders() {
+        return enableReminders;
+    }
+
+    /**
+     * Sets whether regular reminders are enabled for this story. Present only for stories in <code>read-later</code>
+     * .
+     *
+     * @param enableReminders the value to be set
+     */
+    public void setEnableReminders(Boolean enableReminders) {
+        this.enableReminders = enableReminders;
     }
 
     /**
